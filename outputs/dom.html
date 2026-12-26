@@ -1,0 +1,630 @@
+<!doctype html><html lang="ru"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><title>Плюшкин дом</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff6e9;color:#513651;font:bold 17px 'Trebuchet MS',Arial,sans-serif}main{max-width:1080px;margin:auto;padding:14px}header,nav,footer,.row{display:flex;align-items:center;gap:10px}header{margin-bottom:15px}h1{font-size:clamp(19px,4vw,34px);margin:0 auto 0 0;letter-spacing:-1px}button,.score{font:inherit;color:inherit;cursor:pointer;border:none;background:white;border-radius:20px;padding:12px 17px;box-shadow:0 4px #50304b19;white-space:nowrap}button:hover{filter:brightness(.96);transform:translateY(-2px)}.purple,.active{background:#7551b4;color:white}nav,footer{overflow:auto;padding:4px 3px 9px;scrollbar-width:thin}nav button{flex:1;padding:10px 8px;font-size:15px}nav span{display:block;font-size:27px;margin-bottom:4px}
+#scene{position:relative;overflow:hidden;border-radius:30px;margin:9px 0 15px;aspect-ratio:2.22;isolation:isolate;box-shadow:0 5px #65354d14}#art{position:absolute;width:100%;height:100%;z-index:-1}.pet{position:absolute;bottom:6%;width:26%;background:none;box-shadow:none;padding:0;white-space:normal}.pet svg{width:75%;display:block;margin:auto;filter:drop-shadow(0 6px 1px #602f4826);animation:breathe 3s infinite ease-in-out;transform-origin:bottom}.pet:nth-child(2) svg{animation-delay:-1s}@keyframes breathe{50%{transform:scale(1.02,.96)}}.pet b,.pet i{display:inline-block;background:white;padding:10px 15px;border-radius:20px;font-style:normal;font-size:clamp(13px,1.8vw,20px)}.pet b{position:relative;margin-bottom:9px;box-shadow:0 4px #60365522}.pet b:after{content:'';position:absolute;bottom:-9px;left:45%;border:11px solid transparent;border-top-color:white;border-bottom:0}.pet i{font-size:15px;padding:4px 14px}.chosen i{background:#7551b4;color:white}#act{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);background:#ffdf72;border:3px solid white;box-shadow:0 4px #b97943;font-size:clamp(14px,2vw,21px)}
+.row{justify-content:space-between;margin:0 5px 7px}small{font-size:14px;color:#846880}footer button{display:flex;align-items:center;text-align:left;gap:9px;padding:5px 14px;min-width:175px;flex:1}footer svg,dialog svg{width:62px}footer small{display:block;font-weight:normal;margin-top:3px}.active small{color:white}dialog{border:none;border-radius:25px;background:#fff6e9;color:inherit;width:min(440px,94%)}dialog::backdrop{background:#41284a77}dialog button{margin:5px}#list{display:grid;grid-template-columns:1fr 1fr}#list svg{display:block;margin:auto;width:90px}#spark{position:absolute;left:48%;top:20%;font-size:42px;pointer-events:none;animation:fly 1.6s both}@keyframes fly{to{transform:translateY(-80px) rotate(25deg);opacity:0}}
+@media(max-width:700px){main{padding:8px}header{gap:5px}header button,.score{padding:9px;font-size:14px}#scene{aspect-ratio:1.04}.pet{width:45%;bottom:7%}.pet svg{width:92%}.pet b{padding:9px}#act{top:22%}nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}nav button{font-size:12px;padding:5px 1px;border-radius:12px}nav span{font-size:20px}.row{font-size:14px}.row small{font-size:12px}}
+
+.reward{display:flex;align-items:center;justify-content:center;gap:12px;background:#ffeab9;border-radius:20px;margin-bottom:8px;padding:7px;font-size:clamp(12px,2vw,17px)}
+#stars{font-size:23px;white-space:nowrap;color:#a77532}
+#spark{left:50%;top:48%;font-size:clamp(17px,3vw,30px);background:white;border-radius:25px;padding:12px;white-space:nowrap;animation:win 3s both;z-index:5}
+@keyframes win{0%{transform:translate(-50%,10px) scale(.3)}15%,80%{transform:translate(-50%,-50%)}100%{transform:translate(-50%,-130%);opacity:0}}
+#list div{text-align:center;background:white;border-radius:16px;margin:4px;padding:8px}
+@media(max-width:700px){#stars{font-size:17px}.reward{gap:6px}#act{max-width:96%;white-space:normal}}
+
+#scene{aspect-ratio:2.06;min-height:370px;background:#fff9dd}
+#art{filter:brightness(1.09) saturate(.94)}
+#scene:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 18% 22%,#fffed9ac,transparent 55%),linear-gradient(120deg,transparent 25%,#fffbe542 25% 35%,transparent 35% 38%,#fffbe52e 38% 42%,transparent 42%);pointer-events:none}
+#shelf{position:absolute;top:3%;left:50%;transform:translateX(-50%);display:flex;gap:7px;padding:7px;background:#fff6e2de;border-radius:22px;border-bottom:5px solid #d59b68}
+#shelf button{font-size:14px;padding:5px;width:clamp(84px,10vw,112px);border-radius:15px}
+#shelf span{display:block;font-size:clamp(30px,4vw,47px)}
+.pet{bottom:3%}.pet svg{width:68%}.pet b{font-size:clamp(14px,1.65vw,19px)}.chosen b{outline:3px solid #9162cc}
+#hint{color:#694298;text-align:right}#again{padding:8px;font-size:14px}
+@media(max-width:700px){#scene{aspect-ratio:1.04;min-height:360px}#shelf{width:96%;gap:4px;padding:4px}#shelf button{width:24%;font-size:12px;padding:5px 0}.pet svg{width:82%;max-width:23vh}.pet b{font-size:13px}.reward{flex-wrap:wrap}#hint{max-width:65%}}
+
+#family{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:6px;overflow:visible;padding:0 0 5px}
+#family button{min-width:0;display:grid;justify-items:center;gap:0;position:relative;padding:3px 0 5px;font-size:clamp(12px,1.35vw,16px);border-radius:15px}
+#family svg{width:100%;height:clamp(44px,7.5dvh,78px)}
+#family em{position:absolute;top:3px;right:5px;color:#25845b;background:#e4ffeb;border-radius:20px;font-style:normal;padding:0 4px}
+#story{text-align:center;padding:24px;background:linear-gradient(#fff0cc,#fff9f1);border:4px solid white;box-shadow:0 15px 70px #44214a44}
+#story svg{width:min(190px,32dvh);display:block;margin:10px auto;filter:drop-shadow(0 7px 2px #65324520)}
+#story h2{margin:0;font-size:31px;color:#7149a7}
+#story p{font-size:18px;line-height:1.45;font-weight:normal;margin:12px auto}
+#story strong{color:#8e5277}
+#bio{padding:5px 10px;font-size:13px}
+#scene{height:clamp(340px,calc(100dvh - 395px),510px);aspect-ratio:auto;min-height:0;margin:4px 0 9px;container-type:size}
+.pet svg{max-height:calc(100cqh - 106px)}
+.pet{bottom:2%}
+.pet b{max-width:100%}
+@media(min-width:701px) and (max-height:800px){
+main{padding:6px 12px}header{margin-bottom:5px}h1{font-size:25px}header button,.score{padding:7px 12px}
+.reward{padding:3px;margin:0}nav button{padding:6px 3px;font-size:13px}nav span{font-size:20px;margin:0}nav{padding-bottom:5px}
+#scene{height:calc(100dvh - 295px);min-height:265px}
+#shelf span{font-size:30px}
+#shelf button{padding:3px}
+#family svg{height:6.5dvh}
+}
+@media(max-width:700px){
+#family{grid-template-columns:repeat(var(--mobile),minmax(0,1fr))}
+#family svg{height:clamp(31px,5.6dvh,52px)}
+#family button{font-size:12px;padding:1px 0 3px}
+#scene{height:calc(100dvh - 425px);min-height:267px;max-height:450px}
+.pet svg{max-height:calc(100cqh - 172px)}
+.pet b{padding:6px;font-size:12px}
+header{margin-bottom:5px}.reward{padding:4px;margin:0}nav{padding-bottom:5px}
+#hint{font-size:11px;max-width:50%}.row{margin:0 0 6px}
+#bio{font-size:11px;padding:5px}
+}
+@media(max-width:700px) and (max-height:735px){
+nav span{display:inline;font-size:14px}nav button{font-size:10px}
+#scene{height:calc(100dvh - 360px)}
+#again{padding:4px}
+}
+
+#decorate{font-size:clamp(11px,1.3vw,15px);padding:5px 8px;background:#ffe19b}
+#studio{width:min(540px,96%);text-align:center}
+#preview{width:100%;border-radius:18px}
+#options>div{display:flex;align-items:center;margin:8px 0}
+#options strong{margin-right:auto;font-size:14px}
+#options button{padding:4px;margin:2px;font-size:21px;border-radius:12px;width:15%;border:3px solid transparent}
+#options button[aria-pressed=true]{border-color:#8750bc}
+#options i{display:block;height:26px;border-radius:7px}
+#shelf button{position:relative}
+.fresh:after{content:"✨";position:absolute;right:0;top:0;font-size:15px}
+@media(max-width:700px){#hint{max-width:40%}#studio{padding:10px}#options strong{font-size:12px}}
+
+#period{white-space:nowrap;font-size:14px}
+body{transition:background 1s}
+body[data-time="0"]{background:#fff1cf}
+body[data-time="2"]{background:#ffdfca}
+body[data-time="2"] #art{filter:sepia(.26) brightness(.93)}
+body[data-time="3"]{background:#232449}
+body[data-time="3"] h1,body[data-time="3"] #hint{color:#fff3ce}
+body[data-time="3"] #art{filter:brightness(.63) saturate(.8)}
+body[data-time="3"] #scene:before{background:radial-gradient(ellipse at 50% 63%,#ffdb9533,transparent 52%),linear-gradient(#17135185,#30276a38)}
+body[data-time="3"] #scene:after{content:"🌙  ⋆  ✧";position:absolute;top:31%;left:50%;transform:translateX(-50%);color:white;font-size:clamp(20px,3vw,34px);pointer-events:none}
+body[data-time="3"] .asleep svg{animation-duration:6s;filter:brightness(.88)}
+@media(max-width:700px){#period{font-size:11px}.reward{font-size:11px;gap:4px}#again{padding:4px 6px;font-size:11px}}
+
+#studio{width:min(610px,97%);padding:14px}
+#studio #preview{max-height:30dvh;background:#ffedda}
+#options>div{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#options>div:last-child{grid-template-columns:repeat(7,1fr);padding:7px;background:#ffeacf;border-radius:15px}
+#options button{width:100%;margin:0;white-space:normal;line-height:1.15;box-shadow:none;font-size:13px;min-height:34px}
+#options>div:last-child button{font-size:23px}
+#options .active{color:white}
+#options button[aria-pressed=true]{border-color:#754bb1;background:#efe2ff}
+#options button i{height:25px}
+@media(max-width:600px){#options button{font-size:11px;padding:2px}#options>div:last-child button{font-size:19px}#studio{padding:9px}#options>div:last-child{padding:4px}#period{font-size:10px}}
+
+#studio{background:#fff8ee;max-height:96dvh}
+#studio .row{margin-bottom:0}
+#studio .tip{font-size:14px;color:#7551b4;margin:0 0 7px}
+#studio #preview{display:block;touch-action:manipulation}
+#preview .target{fill:transparent;cursor:pointer;stroke:transparent;stroke-width:6}
+#preview .target:hover,#preview .target.selected{fill:#fff4;stroke:#7744bd;stroke-dasharray:13 7}
+#options>div:first-child{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+#options>div:first-child button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:50px;border-radius:12px;padding:2px 0;font-size:11px;gap:2px}
+#options button b{font-size:25px;line-height:1.15}
+#options button svg{width:100%;height:auto;display:block;border-radius:8px}
+#options button .mini{width:54px;height:29px;max-width:100%}
+#options button .sample{width:70%;height:23px;border:2px solid #663a5626}
+#options button .rug{border-radius:100%}
+#options .choiceTitle{display:block;font-size:14px;color:#7042a2}
+#options>div:last-child button{position:relative;min-height:41px}
+#options>div:last-child button[aria-pressed=true]:after{content:'✓';position:absolute;top:-5px;right:-4px;border-radius:50%;background:#7848b9;color:white;font-size:12px;width:16px;line-height:16px}
+#options button .remove{font-size:11px;display:block}
+#options button .off{font-size:20px;line-height:1}
+#options button .modelName{display:block;margin:4px 0;font-size:12px}
+@media(max-width:600px){
+#options>div:first-child{gap:3px}
+#options>div:first-child button{font-size:9px;min-height:44px}
+#options button b{font-size:21px}
+#options button .mini{height:23px}
+#options button .modelName{font-size:10px}
+#options>div:last-child button{min-height:37px}
+#studio .tip{font-size:12px}
+#studio>button{padding:10px;font-size:14px}
+}
+
+#weather{position:absolute;top:3%;left:2%;padding:5px 10px;font-size:14px;display:flex;align-items:center;gap:6px;z-index:2}
+#weather svg{aspect-ratio:20/13;height:auto;width:53px;border-radius:9px}
+#calendar{text-align:center}
+#calendar p{font-size:14px;line-height:1.45}
+#seasons{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#seasons button{padding:7px;min-width:0;font-size:15px}
+#seasons svg{height:auto;aspect-ratio:20/13;display:block;width:100%;margin-bottom:5px;border-radius:14px}
+#seasons button:last-child{grid-column:span 2}
+#studio .saved{font-size:12px;color:#427b64}
+@media(max-width:850px){#weather{top:29%;left:2%;font-size:11px;padding:3px 6px}#weather svg{width:39px}}
+@media(max-width:700px){#weather{top:89px}#weather svg{width:46px;height:30px}}
+
+#travel{background:#4367b2}
+#look{font-size:13px;padding:5px 8px}
+#closet{text-align:center}
+#modelPet svg{width:min(185px,24vh)}
+#wardrobe section{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:6px auto 14px}
+#wardrobe button{font-size:24px;padding:3px;margin:0;width:42px;height:42px;border-radius:14px;border:3px solid transparent;box-shadow:none}
+#wardrobe button[aria-pressed=true]{border-color:#744cb2;box-shadow:inset 0 0 0 2px white}
+#wardrobe i{display:block;width:100%;height:100%;border-radius:8px}
+#scene.play .pet svg{animation:hop .5s ease-in-out 3}
+#scene.play .pet:nth-child(2) svg{animation-delay:.19s}
+@keyframes hop{50%{transform:translateY(-18%) rotate(9deg)}}
+#ball{position:absolute;top:44%;font-size:37px;animation:pass .85s ease-in-out alternate 2;pointer-events:none}
+@keyframes pass{0%{left:18%;transform:rotate(0)}50%{top:26%}100%{left:74%;transform:rotate(360deg)}}
+@media(max-width:700px){header h1{font-size:0}header h1:before{content:'🏡';font-size:23px}header button,#travel{font-size:12px;padding:9px 7px}#look,#bio,#decorate{font-size:11px;padding:5px}main>.row{gap:3px}#hint{font-size:10px;max-width:31%}}
+
+#prefs{max-width:330px;text-align:center}
+#languages button{display:block;width:95%;padding:13px;margin:10px auto}
+#settings{padding:9px}
+html:not([lang=ru]) #shelf button{font-size:clamp(11px,1vw,14px);white-space:normal;overflow-wrap:anywhere}
+html:not([lang=ru]) #family button{font-size:clamp(10px,1.1vw,15px)}
+nav button{min-width:0}
+@media(max-width:850px){header{gap:4px}header h1{font-size:0}header h1:before{content:'🏡';font-size:20px}header button,#settings,#travel,.score{padding:8px 6px;font-size:12px}nav button{font-size:11px}}
+@media(max-width:450px){header h1{display:none}header{justify-content:space-between}#family button div{max-width:100%;overflow-wrap:anywhere}html:not([lang=ru]) #family button{font-size:10px}html:not([lang=ru]) #shelf button{font-size:10px;letter-spacing:-.25px}html:not([lang=ru]) nav button{font-size:10px}#hint{max-width:28%}#options>div:first-child button{overflow-wrap:anywhere}}
+</style>
+<main><header><h1>🏡 Плюшкин дом</h1><button id="travel" class="purple">🏫 В школу</button><div class=score id=score></div><button id=sound aria-label="Голос">🔇</button><button class=purple id=add>Друзья</button><button id="settings" aria-label="Настройки" title="Настройки">⚙️</button></header><div class="reward"><span id="period"></span><span id="stars"></span><span id="goal"></span><button hidden id="again" class="purple">Новые желания ✨</button></div>
+<nav id=rooms></nav><section id=scene><svg id=art viewBox="0 0 1000 450" preserveAspectRatio="xMidYMid slice"></svg><div id=pets></div><div id="shelf"></div><button id="weather" aria-label="Выбрать время года"></button></section>
+<div class=row><button id="decorate">🎨 Обустроить</button><small id=hint></small><button id="look">🎀 Облик</button><button id="bio">📖 История</button></div><footer id=family></footer>
+<dialog id=modal><div class=row>Друзья за звёздочки<button onclick="modal.close()">✕</button></div><div id=list></div></dialog><dialog id="story" aria-labelledby="who"><strong id="intro"></strong><div id="portrait"></div><h2 id="who"></h2><p id="tale"></p><button class="purple" onclick="story.close()">Продолжить игру</button></dialog><dialog id="studio"><div class="row"><strong id="place"></strong><button onclick="studio.close()">✕</button></div><div class="tip">👆 Нажми на то, что хочешь поменять</div><svg id="preview" viewBox="0 0 1000 450"></svg><div id="options"></div><button class="purple" id="saveStyle">✓ Готово</button><button onclick="draft=[0,0,0,0];draft[14]=0;commitDecor()">↺ Сбросить</button><div class="saved">Изменения сохраняются сразу</div></dialog><dialog id="calendar"><div class="row"><strong>За окном</strong><button onclick="calendar.close()">✕</button></div><div id="seasons"></div><p>В режиме «Авто» каждое игровое утро начинается новый сезон. Выбери картинку, чтобы оставить любимое время года во всём доме.</p></dialog><dialog id="closet"><div class="row"><strong id="modelName"></strong><button onclick="closet.close()">✕</button></div><div id="modelPet"></div><div id="wardrobe"></div><button onclick="d.looks[modelId]={};dress()">↺ Сбросить</button><button class="purple" onclick="closet.close()">✓ Готово</button></dialog><dialog id="prefs"><div class="row"><strong>⚙️ Настройки</strong><button onclick="prefs.close()">✕</button></div><p>Язык игры</p><div id="languages"></div></dialog></main>
+<script>
+const languagesList=['ru','en','de']
+let lang='ru'
+try{lang=localStorage.plushLang||'ru'}catch{}
+if(!languagesList.includes(lang))lang='ru'
+document.documentElement.lang=lang
+const loc=languagesList.indexOf(lang)-1
+const dictionary={"Плюшкин дом":["Plushie House","Kuschelhaus"],"В школу":["School","Zur Schule"],"Голос":["Voice","Stimme"],"Друзья":["Friends","Freunde"],"Новые желания":["New wishes","Neue Wünsche"],"Выбрать время года":["Pick a season","Jahreszeit wählen"],"Обустроить":["Decorate","Einrichten"],"Облик":["Look","Stil"],"История":["Story","Geschichte"],"Друзья за звёздочки":["Friends for stars","Freunde für Sterne"],"Продолжить игру":["Keep playing","Weiterspielen"],"Нажми на то, что хочешь поменять":["Tap what you want to change","Tippe an, was du ändern möchtest"],"Готово":["Done","Fertig"],"Сбросить":["Reset","Zurücksetzen"],"Изменения сохраняются сразу":["Changes are saved automatically","Änderungen werden sofort gespeichert"],"За окном":["Outside","Draußen"],"В режиме «Авто» каждое игровое утро начинается новый сезон. Выбери картинку, чтобы оставить любимое время года во всём доме.":["Auto starts a new season every game morning. Pick a picture to keep your favorite season throughout the house.","Im Automodus beginnt jeden Spielmorgen eine neue Jahreszeit. Tippe auf ein Bild, um deine Lieblingsjahreszeit im ganzen Haus zu behalten."],"Гостиная":["Lounge","Wohnzimmer"],"Кухня":["Kitchen","Küche"],"Туалет":["Toilet","WC"],"Ванная":["Bathroom","Bad"],"Спальня":["Bedroom","Schlafzimmer"],"Игровая":["Playroom","Spielzimmer"],"Кабинет":["Study","Büro"],"Сад":["Garden","Garten"],"Счёт":["Math","Mathe"],"Чтение":["Reading","Lesen"],"Рисование":["Art","Kunst"],"Природа":["Science","Natur"],"Спортзал":["Gym","Turnhalle"],"Перемена":["Recess","Pause"],"Двор":["Schoolyard","Schulhof"],"Музыка":["Music","Musik"],"Утро":["Morning","Morgen"],"День":["Day","Tag"],"Вечер":["Evening","Abend"],"Ночь":["Night","Nacht"],"Цвет":["Color","Farbe"],"Ушки":["Ears","Ohren"],"Украшение":["Accessory","Schmuck"],"Диван":["Sofa","Sofa"],"Унитаз":["Toilet","Toilette"],"Ванна":["Tub","Wanne"],"Кровать":["Bed","Bett"],"Стеллаж":["Shelves","Regal"],"Стол":["Desk","Tisch"],"Площадка":["Playground","Spielplatz"],"Мягкий":["Cozy","Weich"],"Угловой":["Corner","Ecksofa"],"Сердце":["Heart","Herz"],"Буфет":["Cupboard","Schrank"],"Остров":["Island","Kochinsel"],"Шкафчики":["Cabinets","Schränke"],"Классика":["Classic","Klassisch"],"Круглый":["Round","Rund"],"Корона":["Crown","Krone"],"Овальная":["Oval","Oval"],"На ножках":["On feet","Mit Füßen"],"Джакузи":["Hot tub","Whirlpool"],"С балдахином":["Canopy","Himmelbett"],"Домик":["House","Haus"],"Низкий":["Low","Niedrig"],"С ячейками":["Cubbies","Fächer"],"Замок":["Castle","Burg"],"Простой":["Simple","Einfach"],"С ящиками":["Drawers","Schubladen"],"Бюро":["Writing desk","Pult"],"Горка":["Slide","Rutsche"],"Качели":["Swing","Schaukel"],"Палатка":["Tent","Zelt"],"Подушка":["Pillow","Kissen"],"На кухне":["In the kitchen","In der Küche"],"На стене":["On the wall","An der Wand"],"В ванне":["In the tub","In der Wanne"],"На одеяле":["On the blanket","Auf der Decke"],"Игрушка":["Toy","Spielzeug"],"На столе":["On the desk","Auf dem Tisch"],"В саду":["In the garden","Im Garten"],"Весна":["Spring","Frühling"],"Лето":["Summer","Sommer"],"Осень":["Fall","Herbst"],"Зима":["Winter","Winter"],"Авто":["Auto","Auto"],"сезон за сутки":["season per day","Jahreszeit pro Tag"],"Фон":["Wall","Wand"],"Ковёр":["Rug","Teppich"],"Декор":["Decor","Deko"],"Гирлянда":["Garland","Girlande"],"Цвет мебели":["Furniture color","Möbelfarbe"],"Модель":["Style","Modell"],"выбери вариант":["take your pick","wähle aus"],"Убрать":["Remove","Weg"],"Хочу в школу":["I want to go to school","Ich will zur Schule"],"Сплю":["Sleeping","Ich schlafe"],"Хочу в кроватку":["I want to go to bed","Ich möchte ins Bett"],"Привет! Я":["Hi! I’m","Hallo! Ich bin"],"Ура! Спасибо":["Yay! Thank you","Hurra! Danke"],"До следующего времени суток · 5 минут на каждый период":["Time left · 5 minutes per period","Restzeit · 5 Minuten pro Tageszeit"],"Дом":["Home","Nach Hause"],"Осталось просьб":["Wishes left","Wünsche übrig"],"новый друг":["new friend","neuer Freund"],"Все дома":["All here","Alle da"],"Все довольны! Звёздочка твоя":["Everyone’s happy! You earned a star","Alle sind glücklich! Du bekommst einen Stern"],"Все довольны":["Everyone’s happy","Alle sind glücklich"],"Ждут 8 новых предметов":["8 new items await","8 neue Dinge warten"],"Пора спать · Осталось":["Bedtime · Still awake","Schlafenszeit · Noch wach"],"Все спят до утра":["Asleep until morning","Alle schlafen bis morgen"],"Выбери друга с просьбой":["Pick a friend with a wish","Wähle einen Freund mit Wunsch"],"Все просьбы выполнены":["All wishes granted","Alle Wünsche erfüllt"],"Выбери комнату и предмет":["Pick a room and item","Raum und Ding wählen"],"Уложи каждого в кроватку":["Tuck everyone in","Bring alle ins Bett"],"Сладких снов":["Sweet dreams","Träum schön"],"Выбери игру во дворе":["Pick a schoolyard game","Wähle ein Pausenspiel"],"Выбери класс и предмет":["Pick a class and item","Fach und Ding wählen"],"Пора в школу":["Time for school","Zeit für die Schule"],"Нажми «В школу»":["Tap “School”","Tippe auf „Zur Schule“"],"Попробуй другую зону":["Try another area","Versuch es woanders"],"Поищи в другой комнате":["Try another room","Such in einem anderen Raum"],"Попробуй другой предмет":["Try another item","Versuch etwas anderes"],"звёздочка":["star","Stern"],"С нами":["Welcome,","Willkommen,"],"Все счастливы":["Everyone’s happy","Alle sind glücklich"],"Ещё":["Still needed:","Noch"],"Знакомьтесь":["Meet your new friend","Dein neuer Freund"],"Из жизни друзей":["A friend’s story","Eine kleine Geschichte"],"А Б В Г Д":["A B C D E","A B C D E"],"Персик":["Peach","Pfirsich"],"Мята":["Mint","Minze"],"Зефир":["Marshmallow","Marshmallow"],"Черника":["Blueberry","Blaubeere"],"Лучик":["Sunny","Sonnchen"],"Снежок":["Snowball","Schneeball"],"Ириска":["Toffee","Toffee"],"Слива":["Plum","Pflaume"],"Настройки":["Settings","Einstellungen"],"Язык игры":["Game language","Sprache"]}
+const keys=Object.keys(dictionary).sort((a,b)=>b.length-a.length)
+const matcher=new RegExp(keys.map(k=>k.replaceAll('.','\\.')).join('|'),'g')
+function L(value){return loc<0?value:value.replace(matcher,key=>dictionary[key][loc])}
+function translateStatic(){
+document.title=L(document.title)
+let walker=document.createTreeWalker(document.querySelector('main'),NodeFilter.SHOW_TEXT)
+while(walker.nextNode())walker.currentNode.nodeValue=L(walker.currentNode.nodeValue)
+for(let el of document.querySelectorAll('[aria-label],[title]'))for(let attr of ['aria-label','title'])if(el.hasAttribute(attr))el.setAttribute(attr,L(el.getAttribute(attr)))
+}
+translateStatic()
+settings.onclick=()=>{
+languages.innerHTML=['Русский','English','Deutsch'].map((name,n)=>`<button lang="${languagesList[n]}" class="${languagesList[n]===lang?'active':''}" onclick="setLanguage(${n})">${name}${languagesList[n]===lang?' ✓':''}</button>`).join('')
+prefs.showModal()
+}
+function setLanguage(n){
+if(languagesList[n]===lang){prefs.close();return}
+saveClock()
+if(voice)speechSynthesis.cancel()
+localStorage.plushLang=languagesList[n]
+location.reload()
+}
+
+const R=[
+['🛋️',L('Гостиная'),L('Я хочу обниматься!'),L('Обнять'),'ffd6ad','🧸'],
+['🍓',L('Кухня'),L('Я хочу есть!'),L('Покормить'),'ffe9a7','🥞'],
+['🚽',L('Туалет'),L('Я хочу в туалет!'),L('Сходить в туалет'),'b6e4ec','🚽'],
+['🫧',L('Ванная'),L('Хочу купаться!'),L('Искупать'),'abe3da','🛁'],
+['🌙',L('Спальня'),L('Я хочу спать…'),L('Уложить спать'),'cfc3f6','🛏️'],
+['🧩',L('Игровая'),L('Хочу играть!'),L('Поиграть'),'fac6d7','🧸'],
+['📚',L('Кабинет'),L('Почитай мне!'),L('Читать сказку'),'ffd2a6','📖'],
+['🌳',L('Сад'),L('Хочу гулять!'),L('Погулять'),'a3dffc','🛝']]
+const P=[[L('Персик'),'#ff9671',0],[L('Мята'),'#66d5be',1],[L('Зефир'),'#efa0cd',2],[L('Черника'),'#a49aee',0],[L('Лучик'),'#ffc454',1],[L('Снежок'),'#92cdf8',2],[L('Ириска'),'#d69e78',1],[L('Слива'),'#cd92dc',2]]
+let d={ids:[0,1],w:[2,1],hearts:0,sel:0,room:0},voice=false
+try{d=JSON.parse(localStorage.plushHome3)||d}catch{}
+d.stars??=0
+d.round??=0
+
+const tasks=[
+[['🧸','Мишка','Хочу обнять мишку!'],['📺','Телевизор','Включи мультики!'],['🛋️','Диван','Посидим на диване?'],['📻','Радио','Включи радио!']],
+[['🥞','Блины','Я хочу есть! Можно блинчики?'],['🍓','Клубника','Хочу красную ягодку!'],['🥛','Молоко','Налей мне молока!'],['🍎','Яблоко','Хочу хрустящее яблоко!']],
+[['🚽','Унитаз','Я хочу в туалет!'],['🧻','Бумага','Дай туалетную бумагу!'],['🚰','Кран','Открой кран в туалете!'],['🧼','Мыло','Дай мыло в туалете!']],
+[['🛁','Ванна','Хочу полежать в ванне!'],['🪥','Щётка','Пора чистить зубки!'],['🧴','Шампунь','Чем помыть голову?'],['🚿','Душ','Хочу под душ!']],
+[['🛏️','Кровать','Хочу спать в кроватке!'],['⏰','Будильник','Заведи будильник!'],['🧦','Носки','Мёрзнут лапки в спальне!'],['💡','Ночник','Включи ночник!']],
+[['⚽','Мяч','Поиграем в футбол?'],['🧩','Пазл','Соберём пазл?'],['🚂','Поезд','Покатаем паровозик?'],['🎲','Кубик','Давай бросим кубик!']],
+[['📖','Книга','Почитай мне сказку!'],['🎨','Краски','Хочу рисовать красками!'],['✏️','Карандаш','Дай карандаш!'],['✂️','Ножницы','Вырежем снежинку?']],
+[['🛝','Горка','Хочу скатиться с горки!'],['🌷','Тюльпан','Понюхаем тюльпан?'],['🦋','Бабочка','Найди бабочку в саду!'],['🪁','Змей','Запустим воздушного змея!']]
+]
+d.items??={}
+d.looks??={}
+const badges=['🌼','🍀','🎀','🌙','🌻','❄️','🍂','⭐','👑','💎','🦋','🍓','🌈','🪷','🧢','']
+let modelId
+function animal(i,previewMode=false){
+let [name,c,k]=P[i],w=d.w[i],happy=w==null||w<0
+let outfit=d.looks[i]||{}
+c=outfit.color??c;k=outfit.ears??k
+return `<svg viewBox="0 0 200 185"><defs><radialGradient id="g${i}" cx=".42" cy=".32" r=".72"><stop stop-color="${c}"/><stop offset=".7" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".92"/></radialGradient></defs>
+<g fill="${c}" stroke="#693f5933" stroke-width="2">
+${[1,-1].map(s=>`<g transform="translate(${s==1?0:200} 0) scale(${s} 1)">${['<path d="M32 68 Q29 2 47 15 L80 41Z"/><path fill="#ffe2c9" stroke="none" d="M42 49L41 26L64 42Z"/>','<circle cx="49" cy="40" r="23"/><circle cx="49" cy="40" r="13" fill="#ffdfc5"/>','<rect x="48" y="2" width="31" height="66" rx="16" transform="rotate(-16 63 35)"/><ellipse cx="62" cy="26" rx="8" ry="17" fill="#ffdfda"/>'][k]}</g>`).join('')}
+<path fill="url(#g${i})" id="body${i}" d="M12 112C12 66 40 22 100 22S188 66 188 112C188 165 152 177 100 177S12 165 12 112Z"/>
+<path d="M46 164C48 95 152 95 154 164Q100 185 46 164" fill="#fff3df" stroke="#cf947c" stroke-dasharray="3 4"/>
+${[
+'<path d="M75 26l5 23 6-25m9-1 6 30 6-30m9 2 6 23 5-22" fill="#ca593e"/>',
+'<ellipse cx="62" cy="87" rx="22" ry="19" fill="#fff3df"/>',
+'<path d="M81 24Q101 76 119 24" fill="#fff3df"/>',
+'<path d="M19 78Q42 35 73 31Q100 88 19 78" fill="#6056a7"/>',
+'<path d="M63 37Q100 64 137 37" stroke="#fff3df" stroke-width="9" fill="none"/>',
+'<path d="M23 77Q46 51 75 70Q100 83 125 70Q154 51 177 77Q171 121 100 117Q29 121 23 77" fill="#fffaf5"/>',
+'<ellipse cx="138" cy="86" rx="25" ry="23" fill="#884c42"/>',
+'<path d="M100 58Q62 34 85 30Q95 29 100 38Q110 23 119 35Q125 43 100 58" fill="#ffe2ed"/>'
+][i]}
+<ellipse cx="78" cy="42" rx="23" ry="8" fill="white" opacity=".19" transform="rotate(-16 78 42)" stroke="none"/>
+<g stroke="#49354a" stroke-width="3.5" stroke-linecap="round" fill="none">
+${[61,139].map(x=>`<ellipse cx="${x}" cy="107" rx="14" ry="7" fill="#f46a88" stroke="none" opacity=".68"/>${happy||w==4?`<path d="M${x-9} 90q9 ${happy&&d.phase!==3?-16:16} 18 0"/>`:`<circle cx="${x}" cy="88" r="6" fill="#422b47"/><circle cx="${x-3}" cy="85" r="2" fill="white" stroke="none"/>`}`).join('')}
+${w==1||w==4?'<ellipse cx="100" cy="101" rx="6" ry="7" fill="#ad5265"/>':`<path d="M90 99q10 ${happy?15:w==2?-9:9} 20 0"/>`}</g></g><text x="151" y="42" font-size="32">${!previewMode&&happy&&d.phase===3?'💤':badges[outfit.badge??i]}</text></svg>`}
+const extra=[
+'🪴 Цветок Полей цветок в гостиной!|🧶 Клубок Покатай клубок на ковре!|🪭 Веер В гостиной жарко. Обмахни меня!|🎸 Гитара Сыграем на гитаре?|🕯️ Свеча Зажги свечку в гостиной!|🖼️ Картина Покажи картину в гостиной!|📷 Камера Сфотографируй меня на диване!|🎈 Шарик Укрась гостиную шариком!',
+'🍌 Банан Хочу жёлтый банан!|🍕 Пицца Дай кусочек пиццы!|🍪 Печенье Хочу печенье!|🥕 Морковь Похрустим морковкой?|🍉 Арбуз Отрежь ломтик арбуза!|🧃 Сок Дай коробочку сока!|🍦 Мороженое Хочу мороженое!|🥣 Каша Свари мне кашу!',
+'🧽 Губка Протрём раковину в туалете!|🪣 Ведро Набери ведро воды в туалете!|🧹 Метла Подмети в туалете!|🪞 Зеркало Покажи зеркало в туалете!|🪠 Вантуз В туалете засор! Нужен вантуз!|🗑️ Корзина Куда выкинуть мусор в туалете?|🧻 Рулон Запасной рулон в туалет, пожалуйста!|🌿 Веточка Освежим туалет веточкой мяты!',
+'🦆 Уточка Дай уточку для купания!|🫧 Пена Добавь пены в ванну!|🪮 Расчёска Причеши меня после ванны!|🧺 Бельё Куда сложить бельё в ванной?|🧼 Мыло Помоем лапки в ванной!|🪥 Щётка Почистим зубки перед сном!|🐚 Ракушка Послушаем море в ванной?|⛵ Лодка Запустим кораблик в ванне!',
+'🌙 Луна Покажи луну из спальни!|🧸 Мишка Хочу спать с мишкой!|🌟 Звезда Повесь звезду над кроватью!|🥿 Тапочки Найди тапочки у кровати!|📻 Радио Включи радио в спальне!|🕯️ Свечка Задуй свечку в спальне!|🧣 Шарф Найди шарф в спальне!|🪶 Перо Поправь перо на подушке!',
+'🪀 Йо-йо Покажи трюк с йо-йо!|🚗 Машинка Устроим гонки в игровой?|🥁 Барабан Хочу постучать по барабану!|🎳 Кегли Собьём все кегли?|🤖 Робот Заведи робота!|🪆 Матрёшка Откроем матрёшку?|🪄 Палочка Покажи фокус в игровой!|🎮 Геймпад Сыграем в видеоигру?',
+'🔍 Лупа Рассмотрим буквы под лупой!|🌍 Глобус Покрути глобус!|📏 Линейка Начертим прямую линию!|🖍️ Мелок Хочу рисовать мелком!|✉️ Письмо Дай конверт для письма!|🔬 Микроскоп Посмотрим в микроскоп?|📐 Угольник Нарисуем угол угольником!|🖌️ Кисточка Дай кисточку для рисования!',
+'🐞 Божья-коровка Найди красного жучка!|🌻 Подсолнух Где цветок, похожий на солнце?|🪴 Горшок Пересадим цветок в саду!|🐌 Улитка Найди улитку!|🍂 Листик Соберём осенние листья!|🐦 Птичка Покажи птичку в саду!|🍄 Гриб Поищем гриб под деревом!|🌈 Радуга Найди радугу после дождя!'
+]
+extra.forEach((line,r)=>line.split('|').forEach(t=>{let [icon,label,...words]=t.split(' ');tasks[r].push([icon,label.replace('-',' '),words.join(' ')])}))
+tasks[7][4][1]='Жучок'
+tasks[2][10]=['🛎️','Звонок','Позвони в колокольчик в туалете!']
+tasks[3][9]=['🧴','Бальзам','Дай бальзам для шерсти!']
+tasks[3][9][0]='🫙'
+tasks[0][0][2]='Обнимем мишку на диване?'
+tasks[0][3][2]='Включи радио в гостиной!'
+d.decor??={};d.unlock??=0
+d.slots??=tasks.map(()=>[0,1,2,3])
+const walls=['','ffcfdd','b2e7db','d3c7ff','ffe69d'],rugs=['#ffafad','#9cdce5','#bba6ea','#ffda7c','none'],plants=['🪴','🌻','🌵','🧸','🎁'],hang=['⭐','🌸','🦋','🎈','💎']
+let draft
+const timed=[
+['🪟 Шторы Раздвинь шторы в гостиной!','🍳 Яичница Приготовь яичницу на завтрак!','🧴 Гель Дай гель для рук в туалете!','💧 Вода Умоемся прохладной водой!','🛌 Постель Заправим кроватку!','🤸 Зарядка Сделаем зарядку в игровой?','📅 Календарь Какой сегодня день? Посмотрим в кабинете!','🌱 Росток Проверим росток в саду!'],
+['🧩 Мозаика Соберём мозаику в гостиной?','🍲 Суп На обед хочу суп!','🧤 Перчатки Дай перчатки для уборки в туалете!','🩴 Шлёпки Дай шлёпки в ванной!','👕 Футболка Найди футболку в спальне!','🏓 Теннис Сыграем в настольный теннис?','🗺️ Карта Изучим карту в кабинете?','🧺 Пикник Устроим пикник в саду!'],
+['🧣 Плед Укрой меня на диване!','🥗 Салат На ужин хочу салат!','🧻 Салфетки Дай салфетки в туалете!','🛀 Купание Хочу вечернюю ванну с пеной!','🧸 Игрушка Положи игрушку на подушку!','📦 Коробка Уберём игрушки в коробку!','📔 Дневник Запишем в дневник, как прошёл день!','🏮 Фонарь Зажги фонарик в саду!']]
+timed[2][2]='🧺 Стирка Собери полотенца в туалете!'
+
+timed[2][3]='🪷 Лотос Положи лотос в ванну!'
+timed[2][4]='🩳 Пижама Найди мою пижаму в спальне!'
+timed.forEach(row=>row.forEach((v,r)=>{let [icon,label,...msg]=v.split(' ');tasks[r].push([icon,label,msg.join(' ')])}))
+const labels=[L('🌅 Утро'),L('☀️ День'),L('🌇 Вечер'),L('🌙 Ночь')]
+const spanMs=300000
+let startClock=performance.now()-(d.gameMs||0)
+const schoolRooms=[
+['🔢','Счёт','2 + 3 = ?','🧮 Счёты Посчитаем на счётах!|📏 Линейка Измерим парту!|5️⃣ Пять Сколько будет два плюс три?|3️⃣ Три Сколько будет пять минус два?'],
+['📖','Чтение','А Б В Г Д','📚 Книги Найди сборник сказок!|🔖 Закладка Отметь страницу закладкой!|📕 Азбука Дай красную азбуку!|✏️ Карандаш Подчеркнём буквы карандашом!'],
+['🎨','Рисование','🌈  🎨  🖌️','🖌️ Кисточка Дай кисточку на уроке рисования!|🖍️ Мелок Раскрасим радугу мелком!|🎨 Краски Смешаем краски!|📄 Бумага Нужен белый лист для рисунка!'],
+['🌍','Природа','🌱  →  🌳','🔬 Микроскоп Изучим лист под микроскопом!|🌍 Глобус Найдём океан на глобусе!|🌱 Росток Изучим росток на уроке!|🧲 Магнит Проверим, что притягивает магнит!'],
+['🏀','Спортзал','🏀  🏆  🏀','🏀 Мяч Забросим мяч в кольцо!|🏸 Ракетки Сыграем в бадминтон!|🥇 Медаль Примерим золотую медаль!|🤸 Разминка Сделаем разминку в спортзале!'],
+['🔔','Перемена','🔔  🎒  🔔','🥪 Бутерброд Перекусим на перемене!|🧃 Сок Хочу сока на перемене!|🧩 Пазл Соберём пазл на перемене!|🔔 Звонок Позвони в школьный звонок!'],
+['🌳','Двор','⚽','⚽ Футбол Поиграем в футбол во дворе!|🥏 Диск Лови диск в школьном дворе!|🪁 Змей Запустим змея во дворе школы!|🫧 Пузыри Подуем пузыри в школьном дворе!'],
+['🎵','Музыка','♫  ♪  ♫','🥁 Барабан Постучим по барабану на уроке!|🎹 Пианино Найди клавиши пианино!|🎻 Скрипка Покажи скрипку!|🎺 Труба Найди золотую трубу!']
+]
+const lessons=schoolRooms.map(row=>row[3].split('|').map(v=>{let [a,b,...c]=v.split(' ');return [a,b,c.join(' ')]}))
+d.classroom??=0
+function schoolRound(ids){
+let order=d.phase===0?[0,1,2,3,7,5,4,6]:[6,5,4,7,2,3,1,0]
+let shift=d.schoolRound||0
+ids.forEach((j,n)=>{let r=order[(n+shift)%8];d.w[j]=8+r;d.items[j]=Math.floor(Math.random()*4)})
+d.schoolRound=(shift+2)%8
+}
+function go(){
+d.school=!d.school
+if(d.school&&d.toSchool){
+d.toSchool=false;d.schoolRound=0;schoolRound(d.ids);d.classroom=0
+}else if(d.school&&!d.ids.some(j=>d.w[j]>=8)&&d.phase!==3&&d.ids.some(j=>d.w[j]>=0)){
+d.homeWork={w:[...d.w],items:{...d.items}}
+schoolRound(d.ids.filter(j=>d.w[j]>=0))
+}else if(!d.school&&d.phase!==3){
+for(let j of d.ids)if(d.w[j]>=8){
+d.w[j]=d.homeWork?.w[j]??[1,3,7,5,6,0,2,4][d.ids.indexOf(j)]
+d.items[j]=d.homeWork?.items[j]??d.slots[d.w[j]][0]
+}
+delete d.homeWork
+}
+render();say(words(d.sel))
+}
+travel.onclick=go
+function schoolArt(r){
+let base=[6,6,6,6,5,0,7,6][r]
+let bg=roomArt(base,[r%5,r%4,0,5])
+if(r===4)return bg+'<rect x="260" y="106" width="480" height="226" rx="22" fill="#77b5d5"/><rect x="395" y="122" width="210" height="103" rx="8" fill="white" stroke="#244d78" stroke-width="8"/><path d="M450 217 L470 281 H530 L550 217 Z" fill="#ffffff85" stroke="white" stroke-width="5"/><ellipse cx="500" cy="216" rx="60" ry="10" stroke="#f36334" stroke-width="10" fill="none"/><text x="311" y="321" font-size="80">🏀</text><text x="604" y="321" font-size="80">🏆</text>'
+if(r===5)return bg+'<text x="417" y="260" font-size="73">🎒🥪</text>'
+if(r===6)return bg+'<text x="498" y="374" font-size="66">⚽</text>'
+let board=['#29695f','#3b6484','#a85982','#39806e','#bd6247','#9459a5','#337564','#594c95'][r]
+return bg+`<rect x="259" y="108" width="482" height="215" rx="22" fill="${board}" stroke="#d19a61" stroke-width="12"/><text x="500" y="199" text-anchor="middle" fill="white" font-size="48" font-weight="bold">${schoolRooms[r][2]}</text><rect x="290" y="274" width="420" height="57" rx="14" fill="#edb57a"/>${lessons[r].map(([icon],n)=>`<text x="${319+n*103}" y="284" font-size="51">${icon}</text>`).join('')}`
+}
+function playWith(icon){
+scene.classList.add('play')
+let ball=document.createElement('span');ball.id='ball';ball.textContent=icon;scene.append(ball)
+setTimeout(()=>{ball.remove();scene.classList.remove('play')},1700)
+}
+function dress(){
+let i=modelId,o=d.looks[i]??={}
+modelName.textContent='🎀 '+P[i][0]
+modelPet.innerHTML=animal(i,true)
+wardrobe.innerHTML=L([['Цвет','color',[P[i][1],...colors]],['Ушки','ears',['🐱','🐻','🐰']],['Украшение','badge',badges]].map(([label,key,opts])=>label+'<section>'+opts.map((v,n)=>`<button aria-label="${label} ${n+1}" aria-pressed="${(o[key]??(key==='color'?P[i][1]:key==='ears'?P[i][2]:i))===(key==='color'?v:n)}" onclick="d.looks[modelId].${key}=${key==='color'?"'"+v+"'":n};dress()">${key==='color'?'<i style="background:'+v+'"></i>':v||'⊘'}</button>`).join('')+'</section>').join(''))
+render()
+}
+look.onclick=()=>{modelId=d.sel;dress();closet.showModal()}
+function showTime(){
+let sec=Math.ceil((spanMs-d.gameMs%spanMs)/1000)
+period.textContent=labels[d.phase]+' '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')
+}
+function refreshTime(){
+d.gameMs=Math.max(0,performance.now()-startClock)
+let step=Math.floor(d.gameMs/spanMs),phase=step%4,key='game'+step
+if(d.timeKey===key)return
+let prev=d.phase,first=prev==null
+d.phase=phase;d.timeKey=key
+d.toSchool=false;delete d.homeWork
+if(phase>=2||phase===0)d.school=false
+if(phase===3){
+d.newFriend=null
+d.ids.forEach(j=>{d.w[j]=4;d.items[j]=0})
+d.slots[4]=[2,0,3,1]
+}else{
+let wake=prev===3||(!first&&phase===0)
+if(wake)d.newFriend=null
+let pending=d.ids.filter(j=>wake||d.w[j]>=0)
+if(first&&d.round===0&&d.hearts===0){d.w[0]=2;d.w[1]=1}
+let order=[1,3,5,7,6,0,4,2]
+if(phase===1)order=[7,5,1,6,0,2,3,4]
+if(phase===2)order=[6,1,4,3,0,5,7,2]
+if(wake||!first)pending.forEach((j,n)=>d.w[j]=order[n])
+setTimed(pending,true)
+if(wake){d.toSchool=true;d.room=4}
+if(phase===1&&d.school)schoolRound(pending)
+if(phase===1&&prev===0&&d.school&&!pending.length){d.newFriend=null;schoolRound(d.ids)}
+
+if(pending.length)d.sel=pending[0]
+}
+if(voice)speechSynthesis.cancel()
+}
+function setTimed(ids,transition=false){
+d.slots.forEach((arr,r)=>{
+let j=ids.find(i=>d.w[i]===r)
+let keep=j==null?null:d.items[j]??0
+let pool=arr.filter(n=>n<12&&!(r===4&&[0,3,4,5,6,11].includes(n)&&d.phase!==2)&&!(r===3&&n===8&&d.phase!==2))
+for(let n of [1,2,3,0])if(!pool.includes(n)&&!(r===4&&[0,3].includes(n)&&d.phase!==2))pool.push(n)
+let special=12+d.phase
+let choices=[...new Set([special,...pool])].slice(0,4)
+if(r===4&&choices.length<4)choices.push(3)
+if(j!=null){
+let index=ids.indexOf(j)
+d.items[j]=transition||index===d.round%ids.length||!choices.includes(keep)?special:keep
+}
+d.slots[r]=choices.sort(()=>Math.random()-.5)
+})
+}
+function tick(){
+let key=d.timeKey;refreshTime();showTime()
+if(key!==d.timeKey){render();if(studio.open)paint();say(words(d.sel))}
+}
+const colors=['#ec7396','#ffab65','#f9d24e','#82cf82','#3ebcb1','#65acf0','#9481db','#d889e1','#985d48','#45578d','#fff6eb','#59606a']
+walls.push('a6dafb','ffd2a8','d6f1a7','ffc1bb','9cb2eb','ecebf9','b8e4ef')
+rugs.push(...colors.slice(3))
+plants.push('🌲','🏺','🪩','🗿','🎃','🦄','⛄','🪸','')
+hang.push('','🍒','❤️','❄️','🎀','🍋','🐚','🌙','🌈')
+const toys='🧸 🤖 ⚽ 🅰️ 🧩 🚗 🎲 🦄 🪀 🚂 🦖 🐥 🪆 🚀 🥁 🎠 🐳 🏀 🛸 🎮 🦕 🐙 🚁 🐰 🐼 🏎️ 🪁'.split(' ')
+const furniture=[L('Диван'),L('Кухня'),L('Унитаз'),L('Ванна'),L('Кровать'),L('Стеллаж'),L('Стол'),L('Площадка')]
+const styles=[[L('Мягкий'),L('Угловой'),L('Сердце')],[L('Буфет'),L('Остров'),L('Шкафчики')],[L('Классика'),L('Круглый'),L('Корона')],[L('Овальная'),L('На ножках'),L('Джакузи')],[L('Классика'),L('С балдахином'),L('Домик')],[L('Низкий'),L('С ячейками'),L('Замок')],[L('Простой'),L('С ящиками'),L('Бюро')],[L('Горка'),L('Качели'),L('Палатка')]]
+const firstIcons=['🌼 🌼','🍎 🍳 🫖 🥖','🧻','🫧 🦆 🫧 🫧','⭐ 🌙 ⭐ 🌙','🧸 🤖 ⚽ 🅰️ 🧩 🚗 🎲','📚 💻 🌍','🌳 🌳 🌻 🌷 🌼 🌷 🌻'].map(v=>v.split(' '))
+const extras=['⭐ ❤️ 🐱 🌈 🐻 🍓 ☁️ 🦋','🥐 🧁 🍉 🥞 🍯 🥣 🫕 🍍 🍇 🧃','🧼 🧽 🌿 🪞 🧴 🪣','🐳 🐠 🪷 🛥️ 🐚 🫧 🪸','🌸 🦊 💕 🐰 🌈 🍀','', '📖 📐 🖍️ 🔬 💡 🗺️ 🎨 📷','🌲 🌴 🌵 🌹 🍄 🌸 🪻 🌱 🐿️'].map(v=>v.split(' '))
+const names=[L('Подушка'),L('На кухне'),L('На стене'),L('В ванне'),L('На одеяле'),L('Игрушка'),L('На столе'),L('В саду')]
+function items(r,k){return [...new Set([firstIcons[r][k],...(r===5?toys:extras[r]),...firstIcons[r],''])]}
+let tabIndex=4
+const seasonNames=[L('Весна'),L('Лето'),L('Осень'),L('Зима')]
+function currentSeason(){return d.season??Math.floor(d.gameMs/(4*spanMs))%4}
+function outdoors(n,phase=1,x=0,y=0,w='100%',h='auto'){
+let sky=['#ffcca0',['#98dff9','#64cbff','#ffdb95','#b8daf5'][n],'#fb9c91','#302d65'][phase],grass=['#a9df76','#75ce65','#edab50','#f2faff'][n],leaf=['#ff9fc6','#52b974','#e97435','#779bd1'][n]
+let dots=Array.from({length:15},(_,j)=>`<circle cx="${(17+j*43)%200}" cy="${(j*31)%105}" r="${n===3?2.7:1.7}" fill="white"/>`).join('')
+return `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 200 130" preserveAspectRatio="none"><rect width="200" height="130" fill="${sky}"/><circle cx="153" cy="33" r="20" fill="#fff3a4"/>${phase===3?'<circle cx="161" cy="26" r="18" fill="'+sky+'"/>':'<path d="M75 26h34" stroke="white" stroke-width="12" stroke-linecap="round"/>'}<path d="M0 94Q39 63 100 85T200 66V130H0" fill="${grass}"/><path d="M0 99Q90 115 200 80V130H0" fill="${grass}"/><path d="M49 105V56" stroke="#975934" stroke-width="10"/><g fill="${leaf}"><circle cx="34" cy="58" r="24"/><circle cx="62" cy="55" r="26"/><circle cx="46" cy="35" r="24"/></g>${n===3?'<path d="M15 50Q28 26 33 37Q45 0 64 34L82 48" stroke="white" fill="white" stroke-width="9" stroke-linecap="round"/>':''}${phase===3||n===3?dots:''}<text x="119" y="115" font-size="46">${['🌷','🌻','🍂','⛄'][n]}</text><text x="4" y="123" font-size="28">${['🌸','🌼','🍁','❄️'][n]}</text><text x="82" y="69" font-size="23">${['🦋','🐝','🍁','❄️'][n]}</text></svg>`
+}
+function pickSeason(n){d.season=n;render();if(studio.open)paint();calendar.close()}
+weather.onclick=()=>{
+seasons.innerHTML=L(seasonNames.map((name,n)=>`<button class="${d.season===n?'active':''}" onclick="pickSeason(${n})">${outdoors(n)}${name}</button>`).join('')+`<button class="${d.season==null?'active':''}" onclick="pickSeason(null)">🔄 Авто · 1 сезон за сутки</button>`)
+calendar.showModal()
+}
+function commitDecor(){d.decor[d.room]=[...draft];render();paint()}
+function roomArt(r,style=d.decor[r]||[0,0,0,0]){
+let [a,b,c,e]=style,wall='#'+(walls[a]||R[r][4]),garden=r===7
+const box=(x,y,w,h,fill,rad=12)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rad}" fill="${fill}"/>`
+const icon=(x,y,size,t)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}">${t}</text>`
+const row=(x,y,gap,size,arr)=>arr.map((t,i)=>icon(x+gap*i,y,size,t)).join('')
+let wood='#b77654',cream='#fff4d8',mint='#63bdb2'
+let m=style[4]||0,C=style[5]?[...colors][style[5]-1]:['#df6586',mint,'#e7ebff','#c6efff','#9886d8','#f09865',wood,'#70bc81'][r]
+let parts=firstIcons[r].map((v,k)=>items(r,k)[style[6+k]||0])
+const rect=(x,y,w,h,rad=12)=>box(x,y,w,h,C,rad)
+const legs=[355,610].map(x=>box(x,292,35,46,wood)).join('')
+let center=[
+()=>rect(326,145,348,177,m===1?10:55)+box(351,247,298,67,'#ffffff55',30)+[303,625].map(x=>rect(x,210,72,122,m===1?9:32)).join('')+row(410,242,180,69,parts)+(m===1?rect(295,276,144,72):m===2?icon(500,210,94,'💗'):''),
+()=>rect(269,221,462,108)+box(256,210,488,23,wood)+(m===1?row(340,300,105,48,['🍽️','🍽️','🍽️','🍽️']):box(436,236,128,90,'#fff6de')+box(448,257,104,57,'#544a63'))+row(340,203,104,64,parts)+(m===2?[280,575].map(x=>box(x,238,140,80,'#ffffff55')).join(''):'')+row(320,287,360,29,['⚪','⚪']),
+()=>box(335,129,114,128,cream)+box(344,139,96,109,'#9bdef4')+rect(460,151,108,116,m===1?50:15)+box(468,159,92,12,'#ffffffaa')+rect(477,274,99,59)+rect(448,224,166,88,m===1?44:32)+box(444,220,174,25,'white')+box(466,224,130,13,'#85cdea')+(m===2?icon(510,169,66,'👑'):'')+icon(664,228,70,parts[0]),
+()=>(m===1?legs:'')+rect(350,190,300,m===1?112:139,m===2?15:65)+box(333,190,334,32,'#7bd4ef')+row(391,194,71,65,parts)+box(334,212,332,20,'white')+(m===2?row(395,290,70,28,['⚪','⚪','⚪','⚪']):''),
+()=>rect(302,157,396,174,35)+box(313,175,374,130,cream,29)+box(325,183,165,61,'white',24)+box(510,183,165,61,'white',24)+rect(288,233,424,89,28)+row(367,288,88,36,parts)+(m===1?rect(280,95,440,45,24)+rect(284,107,48,209)+rect(668,107,48,209):m===2?`<path d="M288 195L500 78L712 195" stroke="${C}" stroke-width="23" fill="none"/>`:''),
+()=>rect(314,223,372,104)+box(304,206,392,28,'#ffcb71')+(m===1?[403,493,583].map(x=>box(x,231,10,94,cream)).join(''):m===2?[290,656].map(x=>rect(x,155,54,170)+icon(x+27,155,50,'🚩')).join(''):'')+row(395,213,101,87,parts.slice(0,3))+row(367,299,89,54,parts.slice(3)),
+()=>rect(295,221,410,26)+rect(319,245,m?95:32,89)+rect(650,245,32,89)+(m?row(366,278,1,25,['🔘'])+box(323,287,87,5,cream):'')+(m===2?rect(298,126,404,17):'')+row(369,221,126,80,parts.slice(0,3))+box(451,256,98,79,'#549da0',23),
+()=>row(165,300,670,239,parts.slice(0,2))+rect(355,297,290,30)+(m===1?rect(360,125,280,19)+rect(370,140,18,168)+rect(610,140,18,168)+box(448,140,6,121,wood)+box(545,140,6,121,wood)+rect(435,251,130,19):icon(509,312,177,m?'⛺':'🛝'))+row(298,333,100,47,parts.slice(2))
+][r]()
+let pattern=r===2||r===3?'<path d="M0 58V0H58" stroke="white" fill="none" stroke-width="5"/>':r===4?icon(30,40,18,'⭐'):r===5?'<circle cx="26" cy="27" r="13" fill="white"/>':box(0,0,22,58,'white',0)
+let season=currentSeason()
+let windowArt=garden?outdoors(season,d.phase,0,0,1000,310):box(100,47,215,196,cream,22)+outdoors(season,d.phase,112,60,191,169)+box(198,53,12,181,cream)+box(106,143,200,11,cream)+box(81,233,252,18,wood)+box(737,54,145,133,wood)+box(747,64,125,113,cream)+icon(809,151,78,R[r][0])
+return box(0,0,1000,450,wall,0)+`<defs><pattern id="tiles${r}${studio.open}" width="58" height="58" patternUnits="userSpaceOnUse">${pattern}</pattern></defs><rect width="1000" height="310" opacity=".25" fill="url(#tiles${r}${studio.open})"/>`+windowArt+box(0,295,1000,155,garden?['#a7d879','#79cc73','#efae5e','#e1efff'][season]:r===3?'#7fcbd7':'#dfa279',0)+box(0,291,1000,14,cream,0)+`<ellipse cx="500" cy="368" rx="353" ry="64" fill="${rugs[b]}" stroke="${b===4?'none':cream}" stroke-width="11"/>`+center+icon(802,324,113,plants[c])+icon(727,347,64,plants[style[14]??c])+(hang[e]?row(352,134,74,35,Array(5).fill(hang[e])):'')
+}
+function selectPart(k){tabIndex=k;paint()}
+function targets(r){
+let zones=[[0,0,1000,450],[165,335,670,95],[265,140,455,193],[328,70,345,73],[744,211,124,122],[682,274,89,85]]
+let keys=[0,1,4,3,2,14]
+let spots=[
+[[410,214],[590,214]],
+[340,444,548,652].map(x=>[x,178]),
+[[664,202]],
+[391,462,533,604].map(x=>[x,170,70]),
+[367,455,543,631].map(x=>[x,275,78]),
+[[395,179],[496,179],[597,179],...[367,456,545,634].map(x=>[x,279,84])],
+[[369,189],[495,189],[621,189]],
+[[165,206,190],[835,206,190],...[298,398,498,598,698].map(x=>[x,316,72])]
+][r]
+spots.forEach(([x,y,w=98],i)=>{zones.push([x-w/2,y-w/2,w,w]);keys.push(6+i)})
+return zones.map(([x,y,w,h],i)=>`<rect class="target ${(tabIndex===5?4:tabIndex)===keys[i]?'selected':''}" x="${x+3}" y="${y+3}" width="${w-6}" height="${h-6}" rx="16" onclick="selectPart(${keys[i]})"/>`).join('')
+}
+function miniature(r,n,small=false){
+let sample=[...draft];sample[4]=n;sample[3]=5;sample[2]=sample[14]=plants.length-1
+let artSample=roomArt(r,sample).replaceAll('tiles'+r+'true','model'+r+n+small)
+return `<svg aria-hidden="true" class="${small?'mini':''}" viewBox="245 75 510 275">${artSample}</svg>`
+}
+function sectionIcon(r,k){
+let idx=draft[k]||0
+if(k===4)return miniature(r,idx,true)
+if(k===5)return '<b>🎨</b>'
+if(k===0||k===1){
+let color=k===0?'#'+(walls[idx]||R[r][4]):rugs[idx]
+return color==='none'?'<b>⊘</b>':`<i class="sample ${k?'rug':''}" style="background:${color}"></i>`
+}
+let v=k===3?hang[idx]:k===2||k===14?plants[idx]:items(r,k-6)[idx]
+return '<b>'+(v||'⊕')+'</b>'
+}
+function paint(){
+let r=d.room
+preview.innerHTML=roomArt(r,draft)+targets(r)
+const sections=[[L('Фон'),walls],[L('Ковёр'),rugs],[L('Декор 1'),plants],[L('Гирлянда'),hang],[furniture[r],styles[r]],[L('Цвет мебели'),['',...colors]],...firstIcons[r].map((v,k)=>[names[r]+' '+(k+1),items(r,k)])]
+sections[14]=[L('Декор 2'),plants]
+let choices=sections[tabIndex][1]
+const compact=[L('Фон'),L('Ковёр'),L('Декор 1'),L('Гирлянда'),L('Модель'),L('Цвет')]
+options.innerHTML=L('<div>'+sections.map(([label],k)=>`<button aria-label="${label}" class="${tabIndex===k?'active':''}" onclick="selectPart(${k})">${sectionIcon(r,k)}<span>${compact[k]||(k===14?'Декор 2':'№ '+(k-5))}</span></button>`).join('')+'</div><strong class="choiceTitle">'+sections[tabIndex][0]+' · выбери вариант</strong><div>'+choices.map((v,n)=>{
+let swatch=[0,1,5].includes(tabIndex)
+let content=swatch&&v!=='none'?(tabIndex===5&&!n?'↺':'<i style="background:'+(v||R[r][4]).replace(/^([^#])/,'#$1')+'"></i>'):v==='none'||!v?'×':v
+if(tabIndex===4)content=miniature(r,n)+'<span class="modelName">'+v+'</span>'
+let remove=content==='×'
+if(remove)content=L('<span class="off">⊘</span><span class="remove">Убрать</span>')
+return `<button aria-label="${remove?'Убрать':tabIndex===4?v:sections[tabIndex][0]+' '+(n+1)}" aria-pressed="${(draft[tabIndex]??(tabIndex===14?draft[2]:0))===n}" onclick="draft[${tabIndex}]=${n};commitDecor()">${content}</button>`
+}).join('')+'</div>')
+options.lastElementChild.style.gridTemplateColumns=tabIndex===4?'repeat(3,1fr)':'repeat(7,1fr)'
+if(tabIndex===4)for(let btn of options.lastElementChild.children)btn.style.fontSize='14px'
+}
+decorate.onclick=()=>{tabIndex=d.room===5?6:4;draft=[...(d.decor[d.room]||[0,0,0,0])];draft[14]??=draft[2];place.textContent=R[d.room][1];studio.showModal();paint()}
+saveStyle.onclick=()=>studio.close()
+function say(t){if(voice){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang={ru:'ru-RU',en:'en-US',de:'de-DE'}[lang];u.pitch=1.3;speechSynthesis.speak(u)}}
+function choose(i){d.sel=i;render();say(words(i))}
+function words(i){if(d.toSchool)return L("Хочу в школу! 🎒");if(d.w[i]>=8)return lessons[d.w[i]-8][d.items[i]][2];if(d.phase===3)return d.w[i]<0?L("Сплю… 💤"):L("Хочу в кроватку!");return d.newFriend===i?L("Привет! Я ")+P[i][0]+"!":d.w[i]<0?L('Ура! Спасибо!'):tasks[d.w[i]][d.items[i]??0][2]}
+function render(){
+weather.innerHTML=outdoors(currentSeason(),d.phase)+'<span>'+seasonNames[currentSeason()]+' ▾</span>'
+
+document.body.dataset.time=d.phase
+showTime()
+period.title=L('До следующего времени суток · 5 минут на каждый период')
+
+let r=d.school?d.classroom:d.room,i=d.sel,w=d.w[i]
+travel.textContent=d.school?L('🏡 Дом'):L('🏫 В школу')
+decorate.hidden=!!d.school
+score.textContent='💗 '+d.hearts
+rooms.innerHTML=(d.school?schoolRooms:R).map(([a,b],j)=>`<button class="${r==j?'active':''}" onclick="d.${d.school?"classroom":"room"}=${j};render()"><span>${a}</span>${b}</button>`).join('')
+art.innerHTML=d.school?schoolArt(r):roomArt(r)
+let other=d.ids.find(j=>j!=i&&d.w[j]>=0)??d.ids.find(j=>j!=i)
+pets.innerHTML=[i,other].sort((a,b)=>a-b).map((j,n)=>`<button style="${n?'right':'left'}:4%" class="pet ${d.phase===3&&d.w[j]<0?'asleep':''} ${i==j?'chosen':''}" onclick="choose(${j})"><b>${words(j)}</b>${animal(j)}<i>${P[j][0]}</i></button>`).join('')
+let left=d.ids.filter(j=>d.w[j]>=0)
+stars.textContent='⭐'.repeat(d.stars)+'☆'.repeat(3-d.stars)
+goal.textContent=left.length?L('Осталось просьб: ')+left.length+(d.ids.length<P.length?L(' · 3 ⭐ = новый друг'):L(' · Все дома')):L('Все довольны! Звёздочка твоя!')
+again.hidden=!!left.length
+if(!left.length)goal.textContent=d.unlock<8?L('✨ Ждут 8 новых предметов!'):L('Все довольны!')
+if(d.phase===3){
+again.hidden=true
+goal.textContent=left.length?L('Пора спать · Осталось ')+left.length:L('Все спят до утра')
+}
+shelf.innerHTML=left.length?d.slots[r].map(n=>`<button class="${n>=4&&n===d.unlock+3?'fresh':''}" onclick="useItem(${n})"><span>${tasks[r][n][0]}</span>${tasks[r][n][1]}</button>`).join(''):''
+hint.textContent=w<0?(left.length?L('Выбери друга с просьбой'):L('Все просьбы выполнены')):P[i][0]+L(' · Выбери комнату и предмет')
+if(d.phase===3)hint.textContent=left.length?L('Уложи каждого в кроватку'):L('Сладких снов!')
+if(d.school){
+shelf.innerHTML=lessons[r].map(([a,b],n)=>`<button onclick="useItem(${n})"><span>${a}</span>${b}</button>`).join('')
+if(d.phase!==3)hint.textContent=r===6?L('Выбери игру во дворе'):L('Выбери класс и предмет')
+}
+if(d.toSchool){shelf.innerHTML='';goal.textContent=L('🎒 Пора в школу!');hint.textContent=L('Нажми «В школу»')}
+family.style.setProperty('--cols' ,d.ids.length)
+family.style.setProperty('--mobile',d.ids.length<=4?d.ids.length:Math.ceil(d.ids.length/2))
+family.innerHTML=d.ids.map(j=>`<button class="${i==j?'active':''}" onclick="choose(${j})">${animal(j)}<div>${P[j][0]}</div>${d.w[j]<0?'<em>✓</em>':''}</button>`).join('')
+add.disabled=d.ids.length==P.length;add.textContent=add.disabled?L('Все дома'):L('Друзья')
+try{localStorage.plushHome3=JSON.stringify(d)}catch{}
+}
+function newRound(){
+d.newFriend=null;d.round++;d.unlock++
+d.slots=tasks.map((arr,r)=>{
+let pool=arr.map((_,n)=>n).slice(0,Math.min(12,4+d.unlock))
+let chosen=[pool.splice(d.unlock<=8?pool.length-1:(d.unlock+r)%12,1)[0]]
+while(chosen.length<4)chosen.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])
+return chosen
+})
+let available=tasks.map((_,n)=>n)
+for(let j of d.ids){
+let r=available.splice(Math.floor(Math.random()*available.length),1)[0]
+d.w[j]=r
+d.items[j]=d.slots[r][j===d.ids[0]?0:Math.floor(Math.random()*4)]
+}
+}
+again.onclick=()=>{if(d.phase===3)return;newRound();setTimed(d.ids);if(d.school)schoolRound(d.ids);d.slots.forEach(arr=>{for(let k=3;k>0;k--){let n=Math.floor(Math.random()*(k+1));[arr[k],arr[n]]=[arr[n],arr[k]]}});choose(d.sel)}
+function useItem(n){let key=d.timeKey;tick();if(key!==d.timeKey)return;
+let i=d.sel,w=d.w[i]
+if(d.toSchool)return
+if(d.school&&d.phase!==3&&d.classroom===6)playWith(lessons[6][n][0])
+if(w<0)return
+let locationId=d.school?8+d.classroom:d.room
+if(w!==locationId||n!==(d.items[i]??0)){
+hint.textContent=w!==locationId?(d.school?L('Попробуй другую зону'):L('Поищи в другой комнате')):L('Попробуй другой предмет')
+say(words(i));return
+}
+d.hearts++;d.w[i]=-1
+let msg='💗',reply=words(i)
+if(d.ids.every(j=>d.w[j]<0)){
+d.stars++
+msg=L('⭐ +1 звёздочка!')
+reply=d.phase===3?L('Сладких снов!'):L('Ура! Все довольны!')
+if(d.stars===3){
+d.stars=0
+let j=P.findIndex((_,j)=>!d.ids.includes(j))
+if(j>=0){
+d.welcome=j;d.newFriend=j;d.ids.push(j);d.sel=j;d.w[j]=-1
+msg=L('⭐⭐⭐ С нами ')+P[j][0]+'!'
+reply=L('Привет! Я ')+P[j][0]+'!'
+}else msg=L('⭐⭐⭐ Все счастливы!')
+}
+}
+let waiting=d.ids.find(j=>d.w[j]>=0)
+if(waiting!==undefined)d.sel=waiting
+render();if(d.welcome!=null){meet(d.welcome,true);return}say(reply)
+document.getElementById('spark')?.remove()
+let el=document.createElement('span');el.id='spark';el.textContent=msg;scene.append(el);setTimeout(()=>el.remove(),msg==="💗"?800:3000)
+}
+sound.onclick=()=>{voice=!voice;sound.textContent=voice?'🔊':'🔇';if(voice)say(words(d.sel));else speechSynthesis.cancel()}
+if(!('speechSynthesis' in window))sound.hidden=true
+add.onclick=()=>{let n=0;list.innerHTML=L(P.map(([name],j)=>d.ids.includes(j)?'':`<div>${animal(j)}${name}<br><small>Ещё ${++n*3-d.stars} ⭐</small></div>`).join(''));modal.showModal()}
+const stories=[
+'Персик однажды нашёл на кухне крошечный фартук. Теперь по воскресеньям он печёт блины в форме кошачьих лапок.',
+'Мята собирает капельки росы в зелёное ведёрко. Каждое утро она умывает ими самый маленький цветок в саду.',
+'Зефир мечтала научиться летать. Однажды она привязала к ушкам два шарика и долетела до верхней полки с печеньем!',
+'Черника знает имена всех звёзд за окошком. Самую тусклую она назвала Искрой и каждый вечер желает ей сладких снов.',
+'Лучик прячет солнечные зайчики в карманах. В дождливые дни он выпускает их в гостиной, и друзья играют с ними в догонялки.',
+'Снежок построил из подушек целый снежный город. В самом высоком домике он открыл библиотеку сказок.',
+'Ириска нашла в саду жёлтый листок и сделала из него лодочку. Первым пассажиром стала божья коровка.',
+'Слива умеет придумывать сказки по трём словам. Однажды из слов «носок», «луна» и «чай» получилась история на всю ночь!'
+]
+if(loc>=0){
+const translations=[["Teddy","Hug the teddy on the sofa!","Teddy","Drück den Teddy auf dem Sofa!"],["TV","Put on cartoons!","Fernseher","Mach Zeichentrickfilme an!"],["Sofa","Let’s sit on the sofa!","Sofa","Setzen wir uns aufs Sofa?"],["Radio","Play the living room radio!","Radio","Mach das Radio im Wohnzimmer an!"],["Plant","Water the living room plant!","Pflanze","Gieß die Pflanze im Wohnzimmer!"],["Yarn","Roll the yarn across the rug!","Wolle","Roll die Wolle über den Teppich!"],["Fan","Fan me on the sofa!","Fächer","Fächle mir auf dem Sofa Luft zu!"],["Guitar","Let’s play guitar!","Gitarre","Spiel Gitarre!"],["Candle","Light the living room candle!","Kerze","Zünde die Kerze im Wohnzimmer an!"],["Picture","Show me the living room picture!","Bild","Zeig mir das Bild im Wohnzimmer!"],["Camera","Take my photo on the sofa!","Kamera","Mach ein Foto von mir auf dem Sofa!"],["Balloon","Put a balloon in the living room!","Ballon","Schmücke das Wohnzimmer mit einem Ballon!"],["Curtains","Open the living room curtains!","Vorhänge","Öffne die Vorhänge im Wohnzimmer!"],["Mosaic","Let’s make a living room mosaic!","Mosaik","Legen wir im Wohnzimmer ein Mosaik?"],["Blanket","Tuck me in on the sofa!","Decke","Deck mich auf dem Sofa zu!"],["Pancakes","I’m hungry. Pancakes, please!","Pfannkuchen","Ich habe Hunger auf Pfannkuchen!"],["Strawberry","I want a red berry!","Erdbeere","Ich möchte eine rote Beere!"],["Milk","Pour me some milk!","Milch","Gieß mir Milch ein!"],["Apple","I want a crunchy apple!","Apfel","Ich möchte einen knackigen Apfel!"],["Banana","A yellow banana, please!","Banane","Eine gelbe Banane, bitte!"],["Pizza","Can I have a slice of pizza?","Pizza","Ein Stück Pizza, bitte!"],["Cookie","I want a cookie!","Keks","Ich möchte einen Keks!"],["Carrot","Let’s crunch a carrot!","Karotte","Knabbern wir eine Karotte?"],["Melon","Cut me a slice of watermelon!","Melone","Schneide mir ein Stück Melone ab!"],["Juice","A juice box, please!","Saft","Ein Päckchen Saft, bitte!"],["Ice cream","I want ice cream!","Eis","Ich möchte ein Eis!"],["Porridge","Make me some porridge!","Brei","Koch mir einen Brei!"],["Eggs","Fried eggs for breakfast, please!","Spiegelei","Ein Spiegelei zum Frühstück, bitte!"],["Soup","I want soup for lunch!","Suppe","Ich möchte Suppe zum Mittagessen!"],["Salad","I want salad for dinner!","Salat","Ich möchte Salat zum Abendessen!"],["Toilet","I need to use the toilet!","Klo","Ich muss aufs Klo!"],["Paper","Toilet paper, please!","Papier","Klopapier, bitte!"],["Tap","Turn on the tap in the toilet room!","Hahn","Dreh den Wasserhahn im WC auf!"],["Soap","I need soap in the toilet room!","Seife","Ich brauche Seife im WC!"],["Sponge","Wipe the sink in the toilet room!","Schwamm","Wisch das Waschbecken im WC ab!"],["Bucket","Fill a bucket in the toilet room!","Eimer","Füll den Eimer im WC!"],["Broom","Sweep the toilet room!","Besen","Feg das WC!"],["Mirror","Show me the mirror by the toilet!","Spiegel","Zeig mir den Spiegel im WC!"],["Plunger","The toilet is blocked! Get the plunger!","Pömpel","Das Klo ist verstopft! Hol den Pömpel!"],["Bin","Where’s the bin by the toilet?","Mülleimer","Wo ist der Mülleimer im WC?"],["Bell","Ring the bell by the toilet!","Klingel","Drück die Klingel im WC!"],["Mint","Put fresh mint by the toilet!","Minze","Leg frische Minze ins WC!"],["Hand gel","Hand gel in the toilet room, please!","Handgel","Handgel fürs WC, bitte!"],["Gloves","Get gloves to clean the toilet!","Handschuhe","Hol Handschuhe zum Kloputzen!"],["Laundry","Collect the towels in the toilet room!","Wäsche","Sammle die Handtücher im WC ein!"],["Bath","I want a bath!","Wanne","Ich möchte baden!"],["Brush","Time to brush my teeth!","Bürste","Zeit zum Zähneputzen!"],["Shampoo","What can I wash my hair with?","Shampoo","Womit wasche ich meine Haare?"],["Shower","I want a shower!","Dusche","Ich möchte duschen!"],["Duck","Get my bath duck!","Ente","Hol meine Badeente!"],["Bubbles","Add bubbles to the bath!","Schaum","Mach Schaum in die Wanne!"],["Comb","Comb my fur after my bath!","Kamm","Kämm mein Fell nach dem Bad!"],["Basket","Where does the bathroom laundry go?","Korb","Wohin mit der Wäsche im Bad?"],["Soap","Let’s wash our paws in the bath!","Seife","Waschen wir die Pfoten im Bad!"],["Balm","Balm for my fur, please!","Balsam","Balsam für mein Fell, bitte!"],["Shell","Let’s hear the sea in the bathroom!","Muschel","Hören wir im Bad das Meer?"],["Boat","Float the boat in the bath!","Boot","Lass das Boot in der Wanne schwimmen!"],["Water","Wash my face with cool water!","Wasser","Wasch mein Gesicht mit kühlem Wasser!"],["Slippers","Get my flip-flops in the bathroom!","Badeschuhe","Hol meine Badeschuhe aus dem Bad!"],["Lotus","Put a lotus in my bath!","Lotus","Leg eine Lotusblüte in die Wanne!"],["Bed","I want to sleep in my bed!","Bett","Ich möchte in meinem Bett schlafen!"],["Alarm","Set the alarm clock!","Wecker","Stell den Wecker!"],["Socks","My paws are cold in the bedroom!","Socken","Meine Pfoten frieren im Schlafzimmer!"],["Night light","Turn on my night light!","Nachtlicht","Mach mein Nachtlicht an!"],["Moon","Show me the moon from my bedroom!","Mond","Zeig mir den Mond vom Bett aus!"],["Teddy","I want my teddy in bed!","Teddy","Ich will mit Teddy schlafen!"],["Star","Hang a star over my bed!","Stern","Häng einen Stern über mein Bett!"],["Slippers","Find my slippers by the bed!","Pantoffeln","Such meine Pantoffeln am Bett!"],["Radio","Turn on the bedroom radio!","Radio","Mach das Radio im Schlafzimmer an!"],["Candle","Blow out the bedroom candle!","Kerze","Puste die Kerze im Schlafzimmer aus!"],["Scarf","Find my scarf in the bedroom!","Schal","Such meinen Schal im Schlafzimmer!"],["Feather","Fix the feather on my pillow!","Feder","Richte die Feder auf dem Kissen!"],["Bedding","Let’s make the bed!","Bettzeug","Mach das Bett!"],["T-shirt","Find my T-shirt in the bedroom!","T-Shirt","Such mein T-Shirt im Schlafzimmer!"],["Pajamas","Find my pajamas in the bedroom!","Schlafanzug","Such meinen Schlafanzug im Schlafzimmer!"],["Ball","Let’s play soccer in the playroom!","Ball","Spielen wir Fußball im Spielzimmer?"],["Puzzle","Let’s do a puzzle!","Puzzle","Lass uns puzzeln!"],["Train","Let’s run the toy train!","Zug","Lass den Zug fahren!"],["Die","Let’s roll the die!","Würfel","Lass uns würfeln!"],["Yo-yo","Show me a yo-yo trick!","Jo-Jo","Zeig einen Jo-Jo-Trick!"],["Car","Race cars in the playroom?","Auto","Ein Autorennen im Spielzimmer?"],["Drum","I want to beat the drum!","Trommel","Ich möchte trommeln!"],["Pins","Can we knock all the pins down?","Kegel","Schaffen wir alle Kegel?"],["Robot","Start the robot!","Roboter","Schalte den Roboter ein!"],["Doll","Open the nesting doll!","Puppe","Öffne die Schachtelpuppe!"],["Wand","Show me magic in the playroom!","Zauberstab","Zeig mir einen Zaubertrick im Spielzimmer!"],["Gamepad","Let’s play a video game!","Gamepad","Spielen wir ein Videospiel?"],["Exercise","Let’s exercise in the playroom!","Turnen","Turnen wir im Spielzimmer!"],["Ping-pong","Let’s play table tennis!","Tischtennis","Spielen wir Tischtennis?"],["Box","Put the toys in the box!","Kiste","Leg die Spielsachen in die Kiste!"],["Book","Read me a fairy tale!","Buch","Lies mir ein Märchen vor!"],["Paint","I want to paint!","Farben","Ich möchte mit Farben malen!"],["Pencil","Can I have a pencil?","Bleistift","Gib mir einen Bleistift!"],["Scissors","Cut out a snowflake?","Schere","Schneiden wir eine Schneeflocke aus?"],["Lens","Magnify the letters!","Lupe","Schau die Buchstaben mit der Lupe an!"],["Globe","Spin the globe!","Globus","Dreh den Globus!"],["Ruler","Let’s draw a straight line!","Lineal","Zeichnen wir eine gerade Linie!"],["Crayon","I want to draw with a crayon!","Kreide","Ich möchte mit Kreide malen!"],["Letter","An envelope for my letter, please!","Brief","Einen Umschlag für meinen Brief, bitte!"],["Microscope","Look through the microscope!","Mikroskop","Schau durchs Mikroskop!"],["Triangle","Draw an angle with the set square!","Geodreieck","Zeichne einen Winkel mit dem Geodreieck!"],["Brush","A paintbrush, please!","Pinsel","Einen Pinsel, bitte!"],["Calendar","What day is it? Check the study!","Kalender","Welcher Tag ist heute? Schau im Büro!"],["Map","Let’s study the map in the study!","Karte","Schauen wir die Karte im Büro an!"],["Diary","Write about our day in the diary!","Tagebuch","Schreib unseren Tag ins Tagebuch!"],["Slide","I want to go down the slide!","Rutsche","Ich möchte rutschen!"],["Tulip","Let’s smell a tulip!","Tulpe","Riechen wir an der Tulpe?"],["Butterfly","Find a butterfly in the garden!","Falter","Finde den Schmetterling im Garten!"],["Kite","Let’s fly a kite!","Drachen","Lass den Drachen steigen!"],["Ladybug","Find the little red bug!","Käfer","Finde den kleinen roten Käfer!"],["Sunflower","Which flower looks like the sun?","Sonnenblume","Welche Blume sieht wie die Sonne aus?"],["Pot","Repot a flower in the garden!","Topf","Topfe im Garten eine Blume um!"],["Snail","Find the snail!","Schnecke","Finde die Schnecke!"],["Leaf","Let’s collect autumn leaves!","Blatt","Sammeln wir Herbstblätter!"],["Bird","Show me a bird in the garden!","Vogel","Zeig mir einen Vogel im Garten!"],["Mushroom","Find a mushroom under a tree!","Pilz","Finde einen Pilz unter dem Baum!"],["Rainbow","Find the rainbow after the rain!","Regenbogen","Finde den Regenbogen nach dem Regen!"],["Sprout","Check the sprout in the garden!","Keimling","Schau nach dem Keimling im Garten!"],["Picnic","Let’s have a garden picnic!","Picknick","Machen wir ein Picknick im Garten!"],["Lantern","Light the garden lantern!","Laterne","Zünde die Gartenlaterne an!"],["Abacus","Count on the abacus!","Abakus","Rechne mit dem Abakus!"],["Ruler","Measure the desk!","Lineal","Miss den Schultisch!"],["Five","What’s two plus three?","Fünf","Was ist zwei plus drei?"],["Three","What’s five minus two?","Drei","Was ist fünf minus zwei?"],["Books","Find a book of fairy tales!","Bücher","Finde ein Märchenbuch!"],["Bookmark","Mark the page!","Lesezeichen","Markiere die Seite!"],["ABC book","Get the red ABC book!","Fibel","Hol die rote Fibel!"],["Pencil","Underline the letters in pencil!","Bleistift","Unterstreiche die Buchstaben mit Bleistift!"],["Brush","I need a brush in art class!","Pinsel","Ich brauche einen Pinsel im Kunstunterricht!"],["Crayon","Color a rainbow with a crayon!","Kreide","Male mit Kreide einen Regenbogen!"],["Paint","Let’s mix paints!","Farben","Mischen wir Farben!"],["Paper","I need white drawing paper!","Papier","Ich brauche weißes Zeichenpapier!"],["Microscope","Study a leaf under the microscope!","Mikroskop","Untersuche ein Blatt unter dem Mikroskop!"],["Globe","Find the ocean on the globe!","Globus","Such den Ozean auf dem Globus!"],["Sprout","Study a sprout in science class!","Keimling","Untersuche den Keimling im Unterricht!"],["Magnet","What sticks to a magnet?","Magnet","Was zieht der Magnet an?"],["Ball","Shoot a basket!","Ball","Wirf den Ball in den Korb!"],["Rackets","Let’s play badminton!","Schläger","Spielen wir Badminton?"],["Medal","Try on the gold medal!","Medaille","Probier die Goldmedaille an!"],["Warm-up","Warm up in the gym!","Aufwärmen","Wärmen wir uns in der Turnhalle auf!"],["Sandwich","Let’s have a snack at recess!","Brot","Essen wir ein Brot in der Pause!"],["Juice","I want juice at recess!","Saft","Ich möchte Saft in der Pause!"],["Puzzle","Let’s do a puzzle at recess!","Puzzle","Puzzeln wir in der Pause!"],["Bell","Ring the school bell!","Glocke","Läute die Schulglocke!"],["Soccer","Let’s play soccer in the schoolyard!","Fußball","Spielen wir Fußball auf dem Schulhof!"],["Disc","Catch the disc in the schoolyard!","Scheibe","Fang die Scheibe auf dem Schulhof!"],["Kite","Fly a kite in the schoolyard!","Drachen","Lass den Drachen auf dem Schulhof steigen!"],["Bubbles","Blow bubbles in the schoolyard!","Seifenblasen","Mach Seifenblasen auf dem Schulhof!"],["Drum","Play the drum in music class!","Trommel","Trommle im Musikunterricht!"],["Piano","Find the piano keys!","Klavier","Finde die Klaviertasten!"],["Violin","Show me the violin!","Geige","Zeig mir die Geige!"],["Trumpet","Find the golden trumpet!","Trompete","Finde die goldene Trompete!"]]
+const textStories=[["Peach once found a tiny apron in the kitchen. Now every Sunday he makes pancakes shaped like kitten paws.","Pfirsich hat in der Küche eine winzige Schürze gefunden. Jetzt backt er jeden Sonntag Pfannkuchen in Form von Katzenpfoten."],["Mint collects dewdrops in a green bucket. Every morning she gives the tiniest flower in the garden a little wash.","Minze sammelt Tautropfen in einem grünen Eimer. Jeden Morgen wäscht sie damit die kleinste Blume im Garten."],["Marshmallow dreamed of flying. One day she tied two balloons to her ears and floated all the way up to the cookie shelf!","Marshmallow träumte vom Fliegen. Eines Tages band sie sich zwei Luftballons an die Ohren und schwebte bis zum obersten Regal mit den Keksen!"],["Blueberry knows the name of every star outside her window. She named the faintest one Spark and wishes it sweet dreams every night.","Blaubeere kennt alle Sterne vor ihrem Fenster beim Namen. Den blassesten hat sie Funke genannt. Jeden Abend wünscht sie ihm süße Träume."],["Sunny keeps sunbeams in his pockets. On rainy days he lets them out in the living room so his friends can chase them.","Sonnchen versteckt Sonnenstrahlen in seinen Taschen. Bei Regen lässt er sie im Wohnzimmer frei und seine Freunde spielen mit ihnen Fangen."],["Snowball built a snowy town out of pillows. He opened a fairy-tale library in the tallest house.","Schneeball hat aus Kissen eine ganze Schneestadt gebaut. Im höchsten Haus hat er eine Märchenbücherei eröffnet."],["Toffee found a yellow leaf in the garden and made a boat out of it. A ladybug was her first passenger.","Toffee hat im Garten ein gelbes Blatt gefunden und daraus ein Boot gebaut. Ein Marienkäfer war ihr erster Fahrgast."],["Plum can make up a story from just three words. Once, “sock”, “moon” and “tea” turned into a tale that lasted all night!","Pflaume kann aus drei Wörtern ein Märchen erfinden. Aus „Socke“, „Mond“ und „Tee“ wurde einmal eine Geschichte, die die ganze Nacht dauerte!"]]
+const all=[...tasks.flat(),...lessons.flat()]
+all.forEach((v,i)=>{v[1]=translations[i][2*loc];v[2]=translations[i][2*loc+1]})
+schoolRooms.forEach(v=>{v[1]=L(v[1]);v[2]=L(v[2])})
+stories.forEach((v,i)=>stories[i]=textStories[i][loc])
+}
+function meet(j,fresh=false){
+intro.textContent=fresh?L('⭐ ⭐ ⭐  Знакомьтесь!'):L('📖 Из жизни друзей')
+portrait.innerHTML=animal(j)
+who.textContent=P[j][0]
+tale.textContent=stories[j]
+story.showModal()
+say(L('Привет! Я ')+P[j][0]+'. '+stories[j])
+}
+story.onclose=()=>{if(voice)speechSynthesis.cancel();delete d.welcome;render()}
+bio.onclick=()=>meet(d.sel) 
+refreshTime()
+setInterval(tick,500)
+function saveClock(){tick();try{localStorage.plushHome3=JSON.stringify(d)}catch{}}
+window.addEventListener('pagehide',saveClock)
+document.addEventListener('visibilitychange',saveClock)
+setInterval(saveClock,15000)
+document.addEventListener('visibilitychange',tick)
+window.addEventListener('focus',tick)
+render()
+if(d.welcome!=null)meet(d.welcome,true)
+</script></html>

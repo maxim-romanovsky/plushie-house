@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><title>Плюшкин дом</title>
+<!doctype html><html lang="ru"><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Плюшкин дом</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#fff6e9;color:#513651;font:bold 17px 'Trebuchet MS',Arial,sans-serif}main{max-width:1080px;margin:auto;padding:14px}header,nav,footer,.row{display:flex;align-items:center;gap:10px}header{margin-bottom:15px}h1{font-size:clamp(19px,4vw,34px);margin:0 auto 0 0;letter-spacing:-1px}button,.score{font:inherit;color:inherit;cursor:pointer;border:none;background:white;border-radius:20px;padding:12px 17px;box-shadow:0 4px #50304b19;white-space:nowrap}button:hover{filter:brightness(.96);transform:translateY(-2px)}.purple,.active{background:#7551b4;color:white}nav,footer{overflow:auto;padding:4px 3px 9px;scrollbar-width:thin}nav button{flex:1;padding:10px 8px;font-size:15px}nav span{display:block;font-size:27px;margin-bottom:4px}
 #scene{position:relative;overflow:hidden;border-radius:30px;margin:9px 0 15px;aspect-ratio:2.22;isolation:isolate;box-shadow:0 5px #65354d14}#art{position:absolute;width:100%;height:100%;z-index:-1}.pet{position:absolute;bottom:6%;width:26%;background:none;box-shadow:none;padding:0;white-space:normal}.pet svg{width:75%;display:block;margin:auto;filter:drop-shadow(0 6px 1px #602f4826);animation:breathe 3s infinite ease-in-out;transform-origin:bottom}.pet:nth-child(2) svg{animation-delay:-1s}@keyframes breathe{50%{transform:scale(1.02,.96)}}.pet b,.pet i{display:inline-block;background:white;padding:10px 15px;border-radius:20px;font-style:normal;font-size:clamp(13px,1.8vw,20px)}.pet b{position:relative;margin-bottom:9px;box-shadow:0 4px #60365522}.pet b:after{content:'';position:absolute;bottom:-9px;left:45%;border:11px solid transparent;border-top-color:white;border-bottom:0}.pet i{font-size:15px;padding:4px 14px}.chosen i{background:#7551b4;color:white}#act{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);background:#ffdf72;border:3px solid white;box-shadow:0 4px #b97943;font-size:clamp(14px,2vw,21px)}
@@ -237,10 +237,7 @@ const R=[
 ['📚',L('Кабинет'),L('Почитай мне!'),L('Читать сказку'),'ffd2a6','📖'],
 ['🌳',L('Сад'),L('Хочу гулять!'),L('Погулять'),'a3dffc','🛝']]
 const P=[[L('Персик'),'#ff9671',0],[L('Мята'),'#66d5be',1],[L('Зефир'),'#efa0cd',2],[L('Черника'),'#a49aee',0],[L('Лучик'),'#ffc454',1],[L('Снежок'),'#92cdf8',2],[L('Ириска'),'#d69e78',1],[L('Слива'),'#cd92dc',2]]
-let d={ids:[0,1],w:[2,1],hearts:0,sel:0,room:0},voice=false
-try{d=JSON.parse(localStorage.plushHome3)||d}catch{}
-d.stars??=0
-d.round??=0
+let d,startClock,voice=false // d и startClock задаёт loadSave() в конце скрипта
 
 const tasks=[
 [['🧸','Мишка','Хочу обнять мишку!'],['📺','Телевизор','Включи мультики!'],['🛋️','Диван','Посидим на диване?'],['📻','Радио','Включи радио!']],
@@ -252,8 +249,6 @@ const tasks=[
 [['📖','Книга','Почитай мне сказку!'],['🎨','Краски','Хочу рисовать красками!'],['✏️','Карандаш','Дай карандаш!'],['✂️','Ножницы','Вырежем снежинку?']],
 [['🛝','Горка','Хочу скатиться с горки!'],['🌷','Тюльпан','Понюхаем тюльпан?'],['🦋','Бабочка','Найди бабочку в саду!'],['🪁','Змей','Запустим воздушного змея!']]
 ]
-d.items??={}
-d.looks??={}
 const badges=['🌼','🍀','🎀','🌙','🌻','❄️','🍂','⭐','👑','💎','🦋','🍓','🌈','🪷','🧢','']
 let modelId
 function animal(i,previewMode=false){
@@ -296,8 +291,6 @@ tasks[3][9]=['🧴','Бальзам','Дай бальзам для шерсти!
 tasks[3][9][0]='🫙'
 tasks[0][0][2]='Обнимем мишку на диване?'
 tasks[0][3][2]='Включи радио в гостиной!'
-d.decor??={};d.unlock??=0
-d.slots??=tasks.map(()=>[0,1,2,3])
 const walls=['','ffcfdd','b2e7db','d3c7ff','ffe69d'],rugs=['#ffafad','#9cdce5','#bba6ea','#ffda7c','none'],plants=['🪴','🌻','🌵','🧸','🎁'],hang=['⭐','🌸','🦋','🎈','💎']
 let draft
 const timed=[
@@ -311,7 +304,6 @@ timed[2][4]='🩳 Пижама Найди мою пижаму в спальне!
 timed.forEach(row=>row.forEach((v,r)=>{let [icon,label,...msg]=v.split(' ');tasks[r].push([icon,label,msg.join(' ')])}))
 const labels=[L('🌅 Утро'),L('☀️ День'),L('🌇 Вечер'),L('🌙 Ночь')]
 const spanMs=300000
-let startClock=performance.now()-(d.gameMs||0)
 const schoolRooms=[
 ['🔢','Счёт','2 + 3 = ?','🧮 Счёты Посчитаем на счётах!|📏 Линейка Измерим парту!|5️⃣ Пять Сколько будет два плюс три?|3️⃣ Три Сколько будет пять минус два?'],
 ['📖','Чтение','А Б В Г Д','📚 Книги Найди сборник сказок!|🔖 Закладка Отметь страницу закладкой!|📕 Азбука Дай красную азбуку!|✏️ Карандаш Подчеркнём буквы карандашом!'],
@@ -323,7 +315,6 @@ const schoolRooms=[
 ['🎵','Музыка','♫  ♪  ♫','🥁 Барабан Постучим по барабану на уроке!|🎹 Пианино Найди клавиши пианино!|🎻 Скрипка Покажи скрипку!|🎺 Труба Найди золотую трубу!']
 ]
 const lessons=schoolRooms.map(row=>row[3].split('|').map(v=>{let [a,b,...c]=v.split(' ');return [a,b,c.join(' ')]}))
-d.classroom??=0
 function schoolRound(ids){
 let order=d.phase===0?[0,1,2,3,7,5,4,6]:[6,5,4,7,2,3,1,0]
 let shift=d.schoolRound||0
@@ -539,7 +530,6 @@ const products=[
 ['🏮',4,3,tr('Фонарик','Lantern','Laterne'),'lamp'],
 ['🫧',3,2,tr('Пузыри','Bubbles','Seifenblasen'),'bubble'],
 ['🌼',7,3,tr('Ромашка','Daisy','Blume'),'grow']]
-d.purchases??={}
 let destination=null,fxTimer
 const shopName=tr('Магазин','Shop','Laden')
 function displayShop(message){
@@ -720,6 +710,71 @@ say(L('Привет! Я ')+P[j][0]+'. '+stories[j])
 }
 story.onclose=()=>{if(voice)speechSynthesis.cancel();delete d.welcome;render()}
 bio.onclick=()=>meet(d.sel) 
+// Сохранение - недоверенные данные: они попадают в innerHTML и служат индексами массивов.
+// Поэтому состояние собирается заново, и новое поле d нужно добавить сюда, иначе оно не загрузится.
+function loadSave(){
+let s
+try{s=JSON.parse(localStorage.plushHome3)}catch{}
+if(!s||typeof s!=='object')s={}
+const int=(v,max,def=0,min=0)=>Number.isInteger(v)&&v>=min&&v<=max?v:def
+const BIG=1e9
+let ids=Array.isArray(s.ids)?[...new Set(s.ids)].filter(j=>int(j,P.length-1,-1)>=0):[]
+if(ids.length<2)ids=[0,1]
+let slots=tasks.map((arr,r)=>{
+let a=s.slots?.[r]
+return Array.isArray(a)&&a.length===4&&new Set(a).size===4&&a.every(n=>int(n,arr.length-1,-1)>=0)?[...a]:[0,1,2,3]
+})
+let w=[],wishes={}
+for(let j of ids){
+w[j]=int(s.w?.[j],7+lessons.length,[2,1][j]??-1,-1)
+if(w[j]<0)continue
+let options=w[j]>=8?[0,1,2,3]:slots[w[j]],item=s.items?.[j]??0
+wishes[j]=options.includes(item)?item:options[0]
+}
+let looks={},decor={},purchases={}
+P.forEach((_,i)=>{
+let o=s.looks?.[i],look={}
+if(!o)return
+if(typeof o.color==='string'&&/^#[0-9a-f]{6}$/i.test(o.color))look.color=o.color
+if(int(o.ears,2,-1)>=0)look.ears=o.ears
+if(int(o.badge,badges.length-1,-1)>=0)look.badge=o.badge
+looks[i]=look
+})
+R.forEach((_,r)=>{
+let a=s.decor?.[r]
+if(!Array.isArray(a))return
+let sizes=[walls,rugs,plants,hang,styles[r],['',...colors],...firstIcons[r].map((_,k)=>items(r,k))]
+sizes[14]=plants
+decor[r]=Array.from({length:Math.min(15,Math.max(4,a.length))},(_,k)=>int(a[k],(sizes[k]?.length??0)-1,k<4?0:null))
+})
+products.forEach((_,n)=>{let q=int(s.purchases?.[n],BIG);if(q)purchases[n]=q})
+let state={
+ids,w,items:wishes,slots,looks,decor,purchases,
+hearts:int(s.hearts,BIG),stars:int(s.stars,2),round:int(s.round,BIG),unlock:int(s.unlock,BIG),
+sel:ids.includes(s.sel)?s.sel:ids[0],room:int(s.room,R.length-1),classroom:int(s.classroom,schoolRooms.length-1),
+school:s.school===true,toSchool:s.toSchool===true,schoolRound:int(s.schoolRound,7),lit:s.lit===true,
+season:int(s.season,3,null),newFriend:ids.includes(s.newFriend)?s.newFriend:null,
+gameMs:Number.isFinite(s.gameMs)&&s.gameMs>=0&&s.gameMs<1e13?s.gameMs:0
+}
+if(ids.includes(s.welcome))state.welcome=s.welcome
+if(s.homeWork&&typeof s.homeWork==='object'){
+let home=state.homeWork={w:[],items:{}}
+for(let j of ids){
+let r=int(s.homeWork.w?.[j],7,-1)
+if(r<0)continue
+let item=s.homeWork.items?.[j]??0
+home.w[j]=r;home.items[j]=slots[r].includes(item)?item:slots[r][0]
+}
+}
+let phase=int(s.phase,3,-1),step=Math.floor(state.gameMs/spanMs)
+if(phase>=0){
+state.phase=phase
+if(phase===step%4&&s.timeKey==='game'+step)state.timeKey=s.timeKey
+}
+return state
+}
+d=loadSave()
+startClock=performance.now()-d.gameMs
 refreshTime()
 setInterval(tick,500)
 function saveClock(){tick();try{localStorage.plushHome3=JSON.stringify(d)}catch{}}

@@ -162,11 +162,41 @@ html:not([lang=ru]) #family button{font-size:clamp(10px,1.1vw,15px)}
 nav button{min-width:0}
 @media(max-width:850px){header{gap:4px}header h1{font-size:0}header h1:before{content:'🏡';font-size:20px}header button,#settings,#travel,.score{padding:8px 6px;font-size:12px}nav button{font-size:11px}}
 @media(max-width:450px){header h1{display:none}header{justify-content:space-between}#family button div{max-width:100%;overflow-wrap:anywhere}html:not([lang=ru]) #family button{font-size:10px}html:not([lang=ru]) #shelf button{font-size:10px;letter-spacing:-.25px}html:not([lang=ru]) nav button{font-size:10px}#hint{max-width:28%}#options>div:first-child button{overflow-wrap:anywhere}}
+
+#score{background:#ffdfec;color:#8f2854;border:2px solid #ffb8d5;padding:8px 11px}
+#shop{width:min(526px,96%);text-align:center;max-height:94dvh;padding:14px}
+#shop .row{margin-bottom:2px;font-size:19px}
+#notice{font-size:14px;padding:8px;background:#ffe8b6;border-radius:14px;line-height:1.35}
+#goods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+#goods article{padding:7px 3px;border-radius:17px;background:#fff;display:flex;flex-direction:column;align-items:center;font-size:14px}
+#goods article b{font-size:34px}
+#goods article small{font-size:12px;margin:4px 0 auto}
+#goods button{font-size:13px;margin:6px 0 2px;background:#ffe0ef;padding:7px 10px}
+#goods button:disabled{opacity:.62;cursor:default}
+#goods article.has button{background:#d7f5de;opacity:1}
+#visit{font-size:15px;margin:3px}
+#owned{position:absolute;right:1.4%;top:4%;display:flex;gap:4px;z-index:3}
+#owned:not(:empty){border-radius:16px;background:#fff1cf;padding:5px;border-bottom:5px solid #bf825e}
+#owned button{position:relative;font-size:33px;padding:4px;border-radius:12px;box-shadow:none}
+#owned sup{font-size:11px;position:absolute;bottom:-4px;right:-2px;background:#7551b4;color:white;border-radius:10px;padding:2px 4px}
+#effects{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+#effects b{position:absolute;left:50%;top:43%;transform:translateX(-50%);background:#fff8df;border-radius:18px;padding:9px 13px;font-size:15px;white-space:nowrap;box-shadow:0 3px #643f5c22}
+#effects i{position:absolute;left:var(--x);bottom:-12%;font-style:normal;font-size:32px;animation:floatUp 2.2s ease-out both}
+@keyframes floatUp{to{bottom:102%;transform:rotate(35deg);opacity:.28}}
+#effects .bite{bottom:19%;left:var(--side);animation:bite 1.3s both;font-size:48px}
+@keyframes bite{0%{transform:translate(0,-100px) scale(2)}70%{transform:scale(1)}100%{transform:scale(0)}}
+#scene.glow #art{filter:brightness(1.09) sepia(.35)}
+#scene.glow:after{content:"✨ 🏮 ✨";position:absolute;top:31%;left:50%;transform:translateX(-50%);font-size:28px;filter:drop-shadow(0 0 15px gold);pointer-events:none}
+#scene.party #art{animation:party 3s ease-in-out}
+@keyframes party{50%{filter:hue-rotate(160deg) brightness(1.2)}}
+@media(max-width:900px){#owned{top:29%}#owned button{font-size:24px;padding:2px}#score{padding:6px;font-size:12px}}
+@media(max-width:700px){#owned{top:87px}#goods article{font-size:12px}#goods article small{font-size:10px}#goods button{font-size:12px;padding:5px}#goods article b{font-size:29px}#goods{gap:4px}#shop{padding:8px}#effects b{font-size:12px}#score{padding:6px 4px}}
+@media(max-width:370px){header{gap:2px}header button,#settings,#travel,#score{font-size:11px;padding:6px 4px}}
 </style>
-<main><header><h1>🏡 Плюшкин дом</h1><button id="travel" class="purple">🏫 В школу</button><div class=score id=score></div><button id=sound aria-label="Голос">🔇</button><button class=purple id=add>Друзья</button><button id="settings" aria-label="Настройки" title="Настройки">⚙️</button></header><div class="reward"><span id="period"></span><span id="stars"></span><span id="goal"></span><button hidden id="again" class="purple">Новые желания ✨</button></div>
-<nav id=rooms></nav><section id=scene><svg id=art viewBox="0 0 1000 450" preserveAspectRatio="xMidYMid slice"></svg><div id=pets></div><div id="shelf"></div><button id="weather" aria-label="Выбрать время года"></button></section>
+<main><header><h1>🏡 Плюшкин дом</h1><button id="travel" class="purple">🏫 В школу</button><button class=score id=score></button><button id=sound aria-label="Голос">🔇</button><button class=purple id=add>Друзья</button><button id="settings" aria-label="Настройки" title="Настройки">⚙️</button></header><div class="reward"><span id="period"></span><span id="stars"></span><span id="goal"></span><button hidden id="again" class="purple">Новые желания ✨</button></div>
+<nav id=rooms></nav><section id=scene><svg id=art viewBox="0 0 1000 450" preserveAspectRatio="xMidYMid slice"></svg><div id=pets></div><div id="shelf"></div><div id="owned"></div><div id="effects"></div><button id="weather" aria-label="Выбрать время года"></button></section>
 <div class=row><button id="decorate">🎨 Обустроить</button><small id=hint></small><button id="look">🎀 Облик</button><button id="bio">📖 История</button></div><footer id=family></footer>
-<dialog id=modal><div class=row>Друзья за звёздочки<button onclick="modal.close()">✕</button></div><div id=list></div></dialog><dialog id="story" aria-labelledby="who"><strong id="intro"></strong><div id="portrait"></div><h2 id="who"></h2><p id="tale"></p><button class="purple" onclick="story.close()">Продолжить игру</button></dialog><dialog id="studio"><div class="row"><strong id="place"></strong><button onclick="studio.close()">✕</button></div><div class="tip">👆 Нажми на то, что хочешь поменять</div><svg id="preview" viewBox="0 0 1000 450"></svg><div id="options"></div><button class="purple" id="saveStyle">✓ Готово</button><button onclick="draft=[0,0,0,0];draft[14]=0;commitDecor()">↺ Сбросить</button><div class="saved">Изменения сохраняются сразу</div></dialog><dialog id="calendar"><div class="row"><strong>За окном</strong><button onclick="calendar.close()">✕</button></div><div id="seasons"></div><p>В режиме «Авто» каждое игровое утро начинается новый сезон. Выбери картинку, чтобы оставить любимое время года во всём доме.</p></dialog><dialog id="closet"><div class="row"><strong id="modelName"></strong><button onclick="closet.close()">✕</button></div><div id="modelPet"></div><div id="wardrobe"></div><button onclick="d.looks[modelId]={};dress()">↺ Сбросить</button><button class="purple" onclick="closet.close()">✓ Готово</button></dialog><dialog id="prefs"><div class="row"><strong>⚙️ Настройки</strong><button onclick="prefs.close()">✕</button></div><p>Язык игры</p><div id="languages"></div></dialog></main>
+<dialog id=modal><div class=row>Друзья за звёздочки<button onclick="modal.close()">✕</button></div><div id=list></div></dialog><dialog id="story" aria-labelledby="who"><strong id="intro"></strong><div id="portrait"></div><h2 id="who"></h2><p id="tale"></p><button class="purple" onclick="story.close()">Продолжить игру</button></dialog><dialog id="studio"><div class="row"><strong id="place"></strong><button onclick="studio.close()">✕</button></div><div class="tip">👆 Нажми на то, что хочешь поменять</div><svg id="preview" viewBox="0 0 1000 450"></svg><div id="options"></div><button class="purple" id="saveStyle">✓ Готово</button><button onclick="draft=[0,0,0,0];draft[14]=0;commitDecor()">↺ Сбросить</button><div class="saved">Изменения сохраняются сразу</div></dialog><dialog id="calendar"><div class="row"><strong>За окном</strong><button onclick="calendar.close()">✕</button></div><div id="seasons"></div><p>В режиме «Авто» каждое игровое утро начинается новый сезон. Выбери картинку, чтобы оставить любимое время года во всём доме.</p></dialog><dialog id="closet"><div class="row"><strong id="modelName"></strong><button onclick="closet.close()">✕</button></div><div id="modelPet"></div><div id="wardrobe"></div><button onclick="d.looks[modelId]={};dress()">↺ Сбросить</button><button class="purple" onclick="closet.close()">✓ Готово</button></dialog><dialog id="prefs"><div class="row"><strong>⚙️ Настройки</strong><button onclick="prefs.close()">✕</button></div><p>Язык игры</p><div id="languages"></div></dialog><dialog id="shop"><div class="row"><strong id="storeTitle"></strong><button onclick="shop.close()">✕</button></div><div id="notice" role="status"></div><div id="goods"></div><button id="visit" class="purple"></button></dialog></main>
 <script>
 const languagesList=['ru','en','de']
 let lang='ru'
@@ -498,6 +528,79 @@ if(tabIndex===4)for(let btn of options.lastElementChild.children)btn.style.fontS
 decorate.onclick=()=>{tabIndex=d.room===5?6:4;draft=[...(d.decor[d.room]||[0,0,0,0])];draft[14]??=draft[2];place.textContent=R[d.room][1];studio.showModal();paint()}
 saveStyle.onclick=()=>studio.close()
 function say(t){if(voice){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang={ru:'ru-RU',en:'en-US',de:'de-DE'}[lang];u.pitch=1.3;speechSynthesis.speak(u)}}
+const tr=(ru,en,de)=>[ru,en,de][loc+1]
+const products=[
+['🧁',1,1,tr('Кекс','Cupcake','Muffin'),'eat'],
+['🍒',1,1,tr('Вишня','Cherries','Kirschen'),'eat'],
+['🍩',1,2,tr('Пончик','Donut','Donut'),'eat'],
+['🧸',5,3,tr('Медвежонок','Teddy','Teddy'),'hug'],
+['🏐',5,4,tr('Мячик','Ball','Ball'),'ball'],
+['🪩',0,5,tr('Диско-шар','Disco ball','Diskokugel'),'dance'],
+['🏮',4,3,tr('Фонарик','Lantern','Laterne'),'lamp'],
+['🫧',3,2,tr('Пузыри','Bubbles','Seifenblasen'),'bubble'],
+['🌼',7,3,tr('Ромашка','Daisy','Blume'),'grow']]
+d.purchases??={}
+let destination=null,fxTimer
+const shopName=tr('Магазин','Shop','Laden')
+function displayShop(message){
+storeTitle.textContent='🛍️ '+shopName+' · 💗 '+d.hearts
+notice.textContent=message||tr('Выполняй просьбы за 💗. Еда на один раз, вещи остаются дома.','Earn 💗 by helping friends. Food is single-use. Items stay at home.','Erfülle Wünsche für 💗. Essen wird verbraucht. Dinge bleiben im Haus.')
+goods.innerHTML=products.map(([icon,r,cost,name,act],n)=>{
+let qty=d.purchases[n]||0,has=qty&&act!=='eat'
+return `<article class="${has?'has':''}"><b>${icon}</b>${name}${qty&&act==='eat'?' ×'+qty:''}<small>${R[r][0]} ${R[r][1]}</small><button onclick="${has?'visitRoom('+r+')':'buy('+n+')'}" ${!has&&d.hearts<cost?'disabled':''}>${has?'✓ '+tr('Открыть','Open','Öffnen'):tr('Купить','Buy','Kaufen')+' '+cost+'💗'}</button></article>`
+}).join('')
+visit.hidden=destination===null
+if(!visit.hidden)visit.textContent=R[destination][0]+' '+R[destination][1]+' →'
+}
+score.onclick=()=>{destination=null;displayShop();shop.showModal()}
+function buy(n){
+let [icon,r,cost,name,act]=products[n]
+if(d.hearts<cost||(act!=='eat'&&d.purchases[n]))return
+d.hearts-=cost
+d.purchases[n]=(d.purchases[n]||0)+1
+destination=r
+render()
+displayShop(icon+' '+name+' → '+R[r][1]+'. '+tr('Нажми на покупку в комнате!','Tap it in the room!','Tippe im Zimmer darauf!'))
+}
+visit.onclick=()=>visitRoom(destination)
+function visitRoom(r){
+shop.close()
+if(d.school)go()
+d.room=r;render()
+}
+function showPurchases(){
+score.textContent='🛍️ '+shopName+' 💗'+d.hearts
+score.title=shopName
+scene.classList.toggle('glow',!!d.lit&&!d.school&&d.room===4)
+owned.innerHTML=d.school?'':products.map(([icon,r,cost,name,act],n)=>{
+if(!d.purchases[n]||r!==d.room)return ''
+let label=act==='eat'?tr('Угостить','Feed','Füttern')+' · '+P[d.sel][0]:name
+return `<button title="${label}" aria-label="${label} ${name}" onclick="interact(${n})">${icon}${act==='eat'?'<sup>'+d.purchases[n]+'</sup>':''}</button>`
+}).join('')
+}
+function interact(n){
+let [icon,r,,name,act]=products[n]
+if(!d.purchases[n]||d.school||d.room!==r)return
+let i=d.sel,asleep=d.phase===3&&d.w[i]<0,particles='',reply=''
+clearTimeout(fxTimer);effects.replaceChildren();scene.classList.remove('party')
+if(asleep&&act!=='lamp')reply=tr('Тсс… Я сплю!','Shh… I’m sleeping!','Psst… Ich schlafe!')
+else if(act==='eat'){
+d.purchases[n]--
+let side=pets.querySelector('.chosen').style.left?'16%':'76%'
+effects.innerHTML=`<i class="bite" style="--side:${side}">${icon}</i>`
+reply=tr('Как вкусно!','Yummy!','Lecker!');particles='💗'
+}else if(act==='lamp'){
+d.lit=!d.lit;reply=d.lit?tr('Как уютно!','So cozy!','So gemütlich!'):tr('Свет выключен','Lights off','Licht aus')
+}else if(act==='ball'){playWith(icon);reply=tr('Лови!','Catch!','Fang!')}
+else if(act==='hug'){particles='💕';reply=tr('Обнимашки!','Hugs!','Kuschelzeit!');playWith(icon)}
+else if(act==='dance'){scene.classList.add('party');playWith('🪩');particles='✨';reply=tr('Танцуем!','Let’s dance!','Wir tanzen!')}
+else if(act==='bubble'){particles='🫧';reply=tr('Лови пузыри!','Catch the bubbles!','Fang die Seifenblasen!')}
+else {particles='🌼';reply=tr('Цветочки распустились!','Flowers everywhere!','Alles blüht!')}
+render()
+if(particles)for(let k=0;k<10;k++)effects.insertAdjacentHTML('beforeend',`<i style="--x:${k*10}%;animation-delay:${k*.07}s">${particles}</i>`)
+let text=document.createElement('b');text.textContent=P[i][0]+' · '+reply;effects.append(text);say(reply)
+fxTimer=setTimeout(()=>{effects.replaceChildren();scene.classList.remove('party')},2900)
+}
 function choose(i){d.sel=i;render();say(words(i))}
 function words(i){if(d.toSchool)return L("Хочу в школу! 🎒");if(d.w[i]>=8)return lessons[d.w[i]-8][d.items[i]][2];if(d.phase===3)return d.w[i]<0?L("Сплю… 💤"):L("Хочу в кроватку!");return d.newFriend===i?L("Привет! Я ")+P[i][0]+"!":d.w[i]<0?L('Ура! Спасибо!'):tasks[d.w[i]][d.items[i]??0][2]}
 function render(){
@@ -510,7 +613,7 @@ period.title=L('До следующего времени суток · 5 мин�
 let r=d.school?d.classroom:d.room,i=d.sel,w=d.w[i]
 travel.textContent=d.school?L('🏡 Дом'):L('🏫 В школу')
 decorate.hidden=!!d.school
-score.textContent='💗 '+d.hearts
+showPurchases()
 rooms.innerHTML=(d.school?schoolRooms:R).map(([a,b],j)=>`<button class="${r==j?'active':''}" onclick="d.${d.school?"classroom":"room"}=${j};render()"><span>${a}</span>${b}</button>`).join('')
 art.innerHTML=d.school?schoolArt(r):roomArt(r)
 let other=d.ids.find(j=>j!=i&&d.w[j]>=0)??d.ids.find(j=>j!=i)
